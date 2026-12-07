@@ -24,23 +24,27 @@ html,body{margin:0;height:100%;overflow:hidden;color:rgb(var(--goud));font-famil
 body.idle{cursor:none}
 
 /* gradient balls: each one breathes in place (grow / shrink), no sliding, no blur haze */
-#aura{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;transition:opacity 2.4s ease}
+#aura{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;transition:opacity 2.4s ease;filter:blur(48px)}
+/* big, heavily overlapping balls with a very gradual (gaussian-like) falloff: no edges, no lines */
 #aura i{--x:var(--a);position:absolute;border-radius:50%;will-change:transform;
   width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);mix-blend-mode:screen;
   background:radial-gradient(closest-side,
-    color-mix(in srgb,var(--x) 96%,transparent) 0%,
-    color-mix(in srgb,var(--x) 84%,transparent) 30%,
-    color-mix(in srgb,var(--x) 46%,transparent) 58%,
-    color-mix(in srgb,var(--x) 14%,transparent) 82%,transparent 100%);
+    color-mix(in srgb,var(--x) 62%,transparent) 0%,
+    color-mix(in srgb,var(--x) 56%,transparent) 14%,
+    color-mix(in srgb,var(--x) 44%,transparent) 30%,
+    color-mix(in srgb,var(--x) 30%,transparent) 46%,
+    color-mix(in srgb,var(--x) 17%,transparent) 62%,
+    color-mix(in srgb,var(--x) 8%,transparent) 77%,
+    color-mix(in srgb,var(--x) 2.5%,transparent) 90%,transparent 100%);
   animation:adem calc(var(--t)/var(--adem)) cubic-bezier(.45,0,.55,1) infinite alternate;animation-delay:calc(var(--d0)/var(--adem))}
-#aura i:nth-child(1){--x:var(--a);--s:58vmax;left:20vw;top:26vh;--t:112s;--d0:-20s}
-#aura i:nth-child(2){--x:var(--b);--s:50vmax;left:74vw;top:66vh;--t:134s;--d0:-90s}
-#aura i:nth-child(3){--x:var(--c);--s:46vmax;left:56vw;top:22vh;--t:96s;--d0:-48s}
-#aura i:nth-child(4){--x:var(--d);--s:34vmax;left:36vw;top:74vh;--t:124s;--d0:-70s}
-#aura i:nth-child(5){--x:var(--b);--s:36vmax;left:6vw;top:80vh;--t:148s;--d0:-12s}
-#aura i:nth-child(6){--x:var(--a);--s:40vmax;left:94vw;top:14vh;--t:104s;--d0:-64s}
-#aura i:nth-child(7){--x:var(--d);--s:22vmax;left:66vw;top:50vh;--t:88s;--d0:-33s}
-@keyframes adem{from{transform:scale(.7);opacity:.6}to{transform:scale(1.22);opacity:.96}}
+#aura i:nth-child(1){--x:var(--a);--s:92vmax;left:28vw;top:34vh;--t:112s;--d0:-20s}
+#aura i:nth-child(2){--x:var(--b);--s:84vmax;left:70vw;top:62vh;--t:134s;--d0:-90s}
+#aura i:nth-child(3){--x:var(--c);--s:78vmax;left:58vw;top:26vh;--t:96s;--d0:-48s}
+#aura i:nth-child(4){--x:var(--d);--s:62vmax;left:38vw;top:72vh;--t:124s;--d0:-70s}
+#aura i:nth-child(5){--x:var(--b);--s:66vmax;left:12vw;top:70vh;--t:148s;--d0:-12s}
+#aura i:nth-child(6){--x:var(--a);--s:70vmax;left:88vw;top:20vh;--t:104s;--d0:-64s}
+#aura i:nth-child(7){--x:var(--d);--s:52vmax;left:62vw;top:50vh;--t:88s;--d0:-33s}
+@keyframes adem{from{transform:scale(.82);opacity:.55}to{transform:scale(1.14);opacity:.85}}
 #vig{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 78% 74% at 50% 48%,transparent 30%,rgba(2,2,4,.5) 68%,rgba(2,2,4,.93) 100%)}
 
@@ -64,7 +68,7 @@ body.paused #aura i{animation-play-state:paused}
   font:500 clamp(12px,1.15vw,19px)/1 var(--font);letter-spacing:.44em;margin-right:-.44em;text-indent:.44em;text-transform:uppercase;color:rgba(var(--goud),.72)}
 .status{display:flex;align-items:center;gap:1.5em;height:1em;margin-top:6vh;
   font:500 clamp(11px,1vw,16px)/1 var(--font);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:rgba(var(--goud),.58);white-space:nowrap}
-.status::before,.status::after{content:"";width:4.5em;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--goud),.5))}
+.status::before,.status::after{content:none;width:4.5em;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--goud),.5))}
 .status::after{transform:scaleX(-1)}
 
 .logo{position:fixed;left:2.6vw;top:2.6vw;height:clamp(16px,1.7vw,28px);aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#ece4d4,#a89e8c 50%,#cfc6b4);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
@@ -135,7 +139,7 @@ const PAL = [ // night jewel tones, one set per hour
   ["#6b1e2c","#8a4a1c","#3a1f4e","#b8862b"], // bordeaux
 ];
 // ---- seven-segment geometry (units: one digit = 60 x 100) ----
-const T=12.5,G=3.4,P=20,TAN=0,NS="http://www.w3.org/2000/svg";
+const T=15.5,G=3.4,P=20,TAN=0,NS="http://www.w3.org/2000/svg";
 // segments like an LED timer: long bars with pointed ends (hexagon), crisp machined shape
 const arc=(cx,cy,r,a0)=>Array.from({length:17},(_,i)=>{const a=a0+Math.PI*i/16;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]});
 const hz=(x1,x2,y,r=T/2)=>[[x1,y],[x1+r,y-r],[x2-r,y-r],[x2,y],[x2-r,y+r],[x1+r,y+r]];
