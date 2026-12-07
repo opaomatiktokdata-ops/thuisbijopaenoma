@@ -15,7 +15,7 @@
 @property --c{syntax:"<color>";inherits:true;initial-value:#0f6b5c}
 @property --d{syntax:"<color>";inherits:true;initial-value:#b8862b}
 
-:root{color-scheme:dark;--bg:#030305;--goud:150,160,174;--adem:1;
+:root{color-scheme:dark;--bg:#030305;--goud:217,173,92;--adem:1;
   --font:"Euclid Circular A",-apple-system,BlinkMacSystemFont,sans-serif;
   transition:--a 14s ease,--b 14s ease,--c 14s ease,--d 14s ease}
 *{box-sizing:border-box}
@@ -51,12 +51,12 @@ main{position:fixed;inset:0;display:grid;place-items:center}
 .laag{position:absolute}
 .laag>*{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 1s ease,filter 4s ease}
 .laag .glas{-webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.6);backdrop-filter:var(--lens,blur(7px) saturate(1.9) brightness(1.6));
-  background:linear-gradient(180deg,rgba(150,160,175,.22),rgba(40,44,52,.32) 44%,rgba(120,128,140,.2) 52%,rgba(30,33,40,.36) 100%)}
+  background:linear-gradient(180deg,rgba(214,170,80,.3),rgba(70,48,14,.36) 44%,rgba(200,156,70,.26) 52%,rgba(50,34,10,.4) 100%)}
 body.paused .laag .onder{opacity:.5}
 body.paused .laag .glas{opacity:.46}
 body.paused .laag .glans{opacity:.4}
 body .laag.weg>*{opacity:0}
-body.uurslag .laag .glans{filter:brightness(1.6) drop-shadow(0 0 1.2vw rgba(200,212,228,.35))}
+body.uurslag .laag .glans{filter:brightness(1.6) drop-shadow(0 0 1.2vw rgba(241,208,138,.45))}
 body.paused #aura{opacity:.6}
 body.paused #aura i{animation-play-state:paused}
 
@@ -67,7 +67,7 @@ body.paused #aura i{animation-play-state:paused}
 .status::before,.status::after{content:"";width:4.5em;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--goud),.5))}
 .status::after{transform:scaleX(-1)}
 
-.logo{position:fixed;left:2.6vw;top:2.6vw;height:clamp(16px,1.7vw,28px);aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#c7ced8,#6f7783 50%,#a7afba);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
+.logo{position:fixed;left:2.6vw;top:2.6vw;height:clamp(16px,1.7vw,28px);aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#f7e2a8,#d9ad5c 45%,#a87a32);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
 .hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 clamp(11px,.9vw,14px)/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
 .hint kbd{font:inherit;border:1px solid rgba(var(--goud),.3);border-radius:5px;padding:1px 7px;margin:0 3px}
 body.idle .hint{opacity:0}
@@ -96,17 +96,17 @@ body.idle .hint{opacity:0}
   </filter>
   <filter id="spec" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3.7" result="bol"/>
-    <feSpecularLighting in="bol" surfaceScale="11" specularConstant=".7" specularExponent="12" lighting-color="#dfe7f2"><feDistantLight azimuth="55" elevation="38"/></feSpecularLighting>
+    <feSpecularLighting in="bol" surfaceScale="11" specularConstant=".7" specularExponent="12" lighting-color="#ffe2a8"><feDistantLight azimuth="55" elevation="38"/></feSpecularLighting>
     <feGaussianBlur stdDeviation=".9"/>
     <feComposite in2="SourceAlpha" operator="in"/>
   </filter>
   <filter id="zacht" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190"><feGaussianBlur stdDeviation="1.05"/></filter>
   <linearGradient id="rand" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="100">
-    <stop offset="0" stop-color="#e6ecf4" stop-opacity=".7"/><stop offset=".45" stop-color="#9aa3b0" stop-opacity=".12"/><stop offset="1" stop-color="#c9d1dc" stop-opacity=".45"/>
+    <stop offset="0" stop-color="#fff0c4" stop-opacity=".75"/><stop offset=".45" stop-color="#c79a3e" stop-opacity=".14"/><stop offset="1" stop-color="#f0cf86" stop-opacity=".5"/>
   </linearGradient>
   <linearGradient id="metaal" gradientUnits="userSpaceOnUse" x1="0" y1="-2" x2="8" y2="102">
-    <stop offset="0" stop-color="#c7ced8"/><stop offset=".18" stop-color="#2b2f36"/><stop offset=".42" stop-color="#8e96a2"/><stop offset=".5" stop-color="#e3e8ef"/>
-    <stop offset=".58" stop-color="#3a3f47"/><stop offset=".8" stop-color="#a7afba"/><stop offset="1" stop-color="#22262c"/>
+    <stop offset="0" stop-color="#f3d98f"/><stop offset=".18" stop-color="#4a3410"/><stop offset=".42" stop-color="#c5952f"/><stop offset=".5" stop-color="#fff0c0"/>
+    <stop offset=".58" stop-color="#5c4214"/><stop offset=".8" stop-color="#d9ad52"/><stop offset="1" stop-color="#3a280a"/>
   </linearGradient>
   <linearGradient id="lijf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
     <stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
@@ -142,14 +142,17 @@ const hz=(x1,x2,y,r=T/2)=>[[x1,y],[x1+r,y-r],[x2-r,y-r],[x2,y],[x2-r,y+r],[x1+r,
 const vt=(x,y1,y2,r=T/2)=>[[x,y1],[x+r,y1+r],[x+r,y2-r],[x,y2],[x-r,y2-r],[x-r,y1+r]];
 const SEG={a:hz(5+G,55-G,5),b:vt(55,5+G,50-G),c:vt(55,50+G,95-G),d:hz(5+G,55-G,95),e:vt(5,50+G,95-G),f:vt(5,5+G,50-G),g:hz(5+G,55-G,50)};
 // highlight: a thin chrome streak on the light side (top / left) of every bar
-const hl=(k)=>{const h="adg".includes(k),y={a:5,d:95,g:50}[k],x="bc".includes(k)?55:5,v="bf".includes(k)?[5+G,50-G]:[50+G,95-G];
+const TOP=5-T/2,BOT=95+T/2; // outer edge of the top/bottom bars
+const span=(k,on)=>"bf".includes(k)?[on.includes("a")?5+G:TOP,50-G]:[50+G,on.includes("d")?95-G:BOT];
+const seg=(k,on)=>"adg".includes(k)||!on?SEG[k]:vt("bc".includes(k)?55:5,...span(k,on));
+const hl=(k,on)=>{const h="adg".includes(k),y={a:5,d:95,g:50}[k],x="bc".includes(k)?55:5,v=span(k,on);
   return h?hz(5+G+4.2,55-G-4.2,y-3.2,1.35):vt(x-3.2,v[0]+4.2,v[1]-4.2,1.35)};
 const MAP=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
 const dot=(x,y,r=5.6)=>[[x+5-r,y+5-r],[x+5+r,y+5-r],[x+5+r,y+5+r],[x+5-r,y+5+r]];
 const sk=([x,y])=>[x+(50-y)*TAN,y]; // TAN=0: upright
 function layout(hs,ms){
   const lit=[],off=[],glim=[];let x=0;
-  const put=str=>{const x0=x;[...str].forEach((ch,i)=>{if(i)x+=20;for(const k in SEG){const on=MAP[+ch].includes(k);(on?lit:off).push(SEG[k].map(([px,py])=>sk([px+x,py])));if(on)glim.push(hl(k).map(([px,py])=>sk([px+x,py])))}x+=60});return (x0+x)/2};
+  const put=str=>{const x0=x;[...str].forEach((ch,i)=>{if(i)x+=20;for(const k in SEG){const M=MAP[+ch],on=M.includes(k);(on?lit:off).push((on?seg(k,M):SEG[k]).map(([px,py])=>sk([px+x,py])));if(on)glim.push(hl(k,M).map(([px,py])=>sk([px+x,py])))}x+=60});return (x0+x)/2};
   const cH=put(hs);x+=14;lit.push(dot(x+1,26).map(sk),dot(x+1,64).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;const cM=put(ms);
   return {lit,off,glim,W:x,cH,cM};
 }
