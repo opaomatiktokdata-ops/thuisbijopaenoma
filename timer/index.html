@@ -10,7 +10,7 @@
 @font-face{font-family:"Euclid Circular A";src:url("assets/fonts/EuclidCircularASemiBold.woff2") format("woff2");font-weight:600;font-display:block}
 
 /* hour colours, animatable so a new hour fades in instead of jumping */
-@property --a{syntax:"<color>";inherits:true;initial-value:#45619c}
+@property --a{syntax:"<color>";inherits:true;initial-value:#3a5faf}
 @property --b{syntax:"<color>";inherits:true;initial-value:#5a2a8c}
 @property --c{syntax:"<color>";inherits:true;initial-value:#0f6b5c}
 @property --m0{syntax:"<color>";inherits:true;initial-value:#fbf0d6}
@@ -111,15 +111,15 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 
 <script>
 // One palette per hour (colours from the Nutricia breakdown + extras). Hour 0 = first palette, then cycles.
-const PAL = [ // night jewel tones, one set per hour; all at equal colour strength (OKLCH chroma .10, lightness .50; yellows only as light as needed)
-  ["#45619c","#6e5492","#018370","#9d7321"], // sapphire / amethyst / emerald / gold
-  ["#92495b","#9d7321","#665797","#45619c"], // ruby + gold
-  ["#018370","#246997","#018370","#97771c"], // deep emerald
-  ["#685696","#8a4a71","#45619c","#99751e"], // midnight violet
-  ["#3a649b","#266997","#04829b","#9b7420"], // ocean night
-  ["#a06d27","#92495b","#545d9c","#9a741f"], // cognac
-  ["#665797","#45619c","#7b5088","#018370"], // aurora
-  ["#934952","#8f5127","#74528f","#9d7321"], // bordeaux
+const PAL = [ // night jewel tones, one set per hour; all at equal colour strength (OKLCH chroma .135, lightness .50; yellows lighter to stay gold, teals at their max at L .56)
+  ["#3a5faf","#724da2","#0c8774","#b5820f"], // sapphire / amethyst / emerald / gold
+  ["#9f3b58","#b5820f","#6851a8","#3a5faf"], // ruby + gold
+  ["#0c8774","#0b7bba","#0c8774","#ac860f"], // deep emerald
+  ["#6b50a7","#963e76","#3a5faf","#b0840d"], // midnight violet
+  ["#2663ae","#0c7bba","#0d829a","#b3830f"], // ocean night
+  ["#ba790e","#9f3b58","#5059af","#b2830f"], // cognac
+  ["#6851a8","#3a5faf","#824694","#0c8774"], // aurora
+  ["#a13b4c","#a55108","#794a9d","#b5820f"], // bordeaux
 ];
 // ---- seven-segment geometry (units: one digit = 60 x 100) ----
 const T=15.5,G=3.4,P=20,TAN=0,NS="http://www.w3.org/2000/svg";
@@ -345,6 +345,7 @@ void main(){
     float a=ball(t)*B[i].w;vec3 s=C[i]*a;c=c+s-c*s;A=A+a-A*a;}} // screen blend
   float k=dim*edge(q.x)*edge(R.x-q.x)*edge(q.y)*edge(R.y-q.y);
   c=c*k+vec3(3.,3.,5.)/255.*(1.-A*k);                                   // over the page colour #030305
+  float lu=dot(c,vec3(.2126,.7152,.0722));c=clamp(lu+(c-lu)*1.4,0.,1.);    // richer colour: same boost for every hue
   float v=vig(length((q/R-vec2(.5,.48))/vec2(.78,.74)));
   c=c*(1.-v)+vec3(2.,2.,4.)/255.*v;                                     // vignette
   vec3 n=hash(f)-hash(f+1.);                                            // static triangular noise, +-1 shade, per colour channel
