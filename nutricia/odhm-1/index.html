@@ -68,7 +68,7 @@
     </section>
 
     <section class="pan sec rv" id="cijfers">
-      <h2>Cijfers</h2><p class="sub">Alle kanalen samen, stand 4 december 2026.</p>
+      <h2>Cijfers</h2><p class="sub">Alle kanalen samen, stand <span data-stand="auto">4 december 2026</span>. Facebook-reacties en -likes, kijkersprofiel en klikken komen uit Business Suite van <span data-stand="handmatig">4 december 2026</span>.</p>
       <div class="kpis" id="kpis"></div>
       <h3>Per kanaal</h3>
       <div class="tw"><table id="tab"></table></div>
@@ -90,12 +90,13 @@
       <div class="rcs" id="rc"></div>
     </section>
 
-    <footer class="voet"><span>Opa &amp; Oma · My Story</span><span>Cijfers uit Meta Business Suite, Instagram, TikTok en YouTube Studio, stand 4 december 2026.</span></footer>
+    <footer class="voet"><span>Opa &amp; Oma · My Story</span><span>Cijfers uit Meta Business Suite, Instagram, TikTok en YouTube Studio, stand <span data-stand="auto">4 december 2026</span>.</span></footer>
   </div>
 </main>
 
 <script src="assets/three.classic.js"></script>
 <script src="data.js"></script>
+<script>(function(){var M="januari februari maart april mei juni juli augustus september oktober november december".split(" "),s=(window.BD||{}).stand||{};document.querySelectorAll("[data-stand]").forEach(function(e){var d=s[e.dataset.stand];if(d){var p=d.split("-");e.textContent=+p[2]+" "+M[p[1]-1]+" "+p[0]}})})()</script>
 <script src="app.js"></script>
 </body>
 </html>

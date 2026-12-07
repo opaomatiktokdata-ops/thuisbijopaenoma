@@ -63,11 +63,11 @@
         <div class="chips" id="live"></div>
       </div>
       <div class="graf" id="graf"><svg id="svg"></svg></div>
-      <p class="noot">Klik of sleep in de grafiek om naar dat moment te gaan. Kijkersbehoud van de Instagram Reel, gemeten op 4 december 2026.</p>
+      <p class="noot">Klik of sleep in de grafiek om naar dat moment te gaan. Kijkersbehoud van de Instagram Reel, gemeten op <span data-stand="ret">4 december 2026</span>.</p>
     </section>
 
     <section class="pan sec rv" id="cijfers">
-      <h2>Cijfers</h2><p class="sub">Instagram Reel en Story, stand 7 december 2026.</p>
+      <h2>Cijfers</h2><p class="sub">Instagram Reel en Story, stand <span data-stand="auto">7 december 2026</span>. Bereik, Story en kijkersprofiel komen uit Meta Business Suite van <span data-stand="handmatig">7 december 2026</span>.</p>
       <div class="kpis" id="kpis"></div>
       <h3>Reel en Story</h3>
       <div class="tw"><table id="tab"></table></div>
@@ -89,11 +89,12 @@
       <div class="rcs" id="rc"></div>
     </section>
 
-    <footer class="voet"><span>Opa &amp; Oma · My Story</span><span>Cijfers uit Meta Business Suite en Instagram, stand 7 december 2026. Kijkersbehoud gemeten op 4 december 2026.</span></footer>
+    <footer class="voet"><span>Opa &amp; Oma · My Story</span><span>Cijfers uit Meta Business Suite en Instagram, stand <span data-stand="auto">7 december 2026</span>. Kijkersbehoud gemeten op <span data-stand="ret">4 december 2026</span>.</span></footer>
   </div>
 </main>
 
 <script src="data.js"></script>
+<script>(function(){var M="januari februari maart april mei juni juli augustus september oktober november december".split(" "),s=(window.BD||{}).stand||{};document.querySelectorAll("[data-stand]").forEach(function(e){var d=s[e.dataset.stand];if(d){var p=d.split("-");e.textContent=+p[2]+" "+M[p[1]-1]+" "+p[0]}})})()</script>
 <script src="app.js"></script>
 </body>
 </html>
