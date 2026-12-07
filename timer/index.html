@@ -45,6 +45,7 @@ body.idle{cursor:none}
 #aura i:nth-child(6){--x:var(--a);--s:70vmax;left:88vw;top:20vh;--t:104s;--d0:-64s}
 #aura i:nth-child(7){--x:var(--d);--s:52vmax;left:62vw;top:50vh;--t:88s;--d0:-33s}
 @keyframes adem{from{transform:scale(.82);opacity:.55}to{transform:scale(1.14);opacity:.85}}
+#dither{position:fixed;inset:0;z-index:-1;pointer-events:none;image-rendering:pixelated}
 #vig{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 78% 74% at 50% 48%,transparent 30%,rgba(2,2,4,.5) 68%,rgba(2,2,4,.93) 100%)}
 
@@ -82,6 +83,7 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 <body class="paused">
 <div id="aura"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="vig"></div>
+<div id="dither"></div>
 
 <div class="logo" role="img" aria-label="Opa &amp; Oma"></div>
 
@@ -127,6 +129,10 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 <div class="hint"><kbd>spatie</kbd> start / pauze &nbsp;·&nbsp; <kbd>F</kbd> volledig scherm &nbsp;·&nbsp; <kbd>R</kbd> 2× = op nul</div>
 
 <script>
+// anti-banding dither: static per-pixel noise of +-1..2 shades over the dark gradients (invisible as grain, removes stepping)
+(()=>{const n=256,c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d"),im=x.createImageData(n,n),d=im.data;
+  for(let i=0;i<n*n;i++){const r=Math.random()+Math.random()-1,v=r>0?255:0;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=Math.round(Math.abs(r)*7)}
+  x.putImageData(im,0,0);const e=document.getElementById("dither");e.style.backgroundImage=`url(${c.toDataURL()})`;e.style.backgroundSize=`${n/devicePixelRatio}px`;})();
 // One palette per hour (colours from the Nutricia breakdown + extras). Hour 0 = first palette, then cycles.
 const PAL = [ // night jewel tones, one set per hour
   ["#1d3f8f","#5a2a8c","#0f6b5c","#b8862b"], // sapphire / amethyst / emerald / gold
