@@ -52,16 +52,12 @@ body.paused .laag .glans{opacity:.4}
 body .laag.weg>*{opacity:0}
 body.uurslag .laag .glans{filter:brightness(1.6) drop-shadow(0 0 1.2vw rgba(241,208,138,.45))}
 
-.tijd small{position:absolute;top:100%;margin-top:3.4vh;transform:translateX(-50%);white-space:nowrap;
-  font:500 clamp(12px,1.15vw,19px)/1 var(--font);letter-spacing:.44em;margin-right:-.44em;text-indent:.44em;text-transform:uppercase;color:rgba(var(--goud),.72)}
 .status{display:flex;align-items:center;gap:1.5em;height:1em;margin-top:6vh;
-  font:500 calc(clamp(11px,1vw,16px) / var(--bz,1))/1 var(--font);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:rgba(var(--goud),.58);white-space:nowrap}
-.status::before,.status::after{content:none;width:4.5em;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--goud),.5))}
-.status::after{transform:scaleX(-1)}
+  font:500 calc(clamp(11px,1vw * var(--bz,1),16px) / var(--bz,1))/1 var(--font);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:rgba(var(--goud),.58);white-space:nowrap}
 
-.logo{position:fixed;left:2.6vw;top:2.6vw;height:calc(clamp(16px,1.7vw,28px) / var(--bz,1));aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#ece4d4,#a89e8c 50%,#cfc6b4);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
-.hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 calc(clamp(11px,.9vw,14px) / var(--bz,1))/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
-.hint kbd{font:inherit;border:1px solid rgba(var(--goud),.3);border-radius:5px;padding:1px 7px;margin:0 3px}
+.logo{position:fixed;left:2.6vw;top:2.6vw;height:calc(clamp(16px,1.7vw * var(--bz,1),28px) / var(--bz,1));aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#ece4d4,#a89e8c 50%,#cfc6b4);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
+.hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 calc(clamp(11px,.9vw * var(--bz,1),14px) / var(--bz,1))/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
+.hint kbd{font:inherit;border:calc(1px / var(--bz,1)) solid rgba(var(--goud),.3);border-radius:calc(5px / var(--bz,1));padding:calc(1px / var(--bz,1)) calc(7px / var(--bz,1));margin:0 calc(3px / var(--bz,1))}
 body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 #defs{position:absolute;width:0;height:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){:root{--adem:.4}}
@@ -106,7 +102,7 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 
 <main>
   <div class="klok">
-    <div class="tijd" id="tijd"><small id="labH" hidden>uur</small><small id="labM" hidden>minuten</small></div>
+    <div class="tijd" id="tijd"></div>
     <div class="status" id="status">ready to start</div>
   </div>
 </main>
@@ -128,7 +124,6 @@ const PAL = [ // night jewel tones, one set per hour; all at equal colour streng
 // ---- seven-segment geometry (units: one digit = 60 x 100) ----
 const T=15.5,G=3.4,P=20,TAN=0,NS="http://www.w3.org/2000/svg";
 // segments like an LED timer: long bars with pointed ends (hexagon), crisp machined shape
-const arc=(cx,cy,r,a0)=>Array.from({length:17},(_,i)=>{const a=a0+Math.PI*i/16;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]});
 const hz=(x1,x2,y,r=T/2)=>[[x1,y],[x1+r,y-r],[x2-r,y-r],[x2,y],[x2-r,y+r],[x1+r,y+r]];
 const vt=(x,y1,y2,r=T/2)=>[[x,y1],[x+r,y1+r],[x+r,y2-r],[x,y2],[x-r,y2-r],[x-r,y1+r]];
 const SEG={a:hz(5+G,55-G,5),b:vt(55,5+G,50-G),c:vt(55,50+G,95-G),d:hz(5+G,55-G,95),e:vt(5,50+G,95-G),f:vt(5,5+G,50-G),g:hz(5+G,55-G,50)};
@@ -148,10 +143,11 @@ const sm=(Q,r=.9)=>{const n=Q.length,o=[];for(let i=0;i<n;i++){const v=Q[i],a=Q[
   for(let j=0;j<=8;j++){const t=j/8,m=1-t;o.push([m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0],m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]])}}return o};
 const sk=([x,y])=>[x+(50-y)*TAN,y]; // TAN=0: upright
 function layout(hs,ms){
-  const lit=[],off=[],glim=[];let x=0;
-  const put=str=>{const x0=x;[...str].forEach((ch,i)=>{if(i)x+=20;for(const k in SEG){const M=MAP[+ch],on=M.includes(k);(on?lit:off).push(sm(on?seg(k,M):SEG[k]).map(([px,py])=>sk([px+x,py])));if(on)glim.push(hl(k,M).map(([px,py])=>sk([px+x,py])))}x+=60});return (x0+x)/2};
-  const cH=put(hs);x+=14;lit.push(sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;const cM=put(ms);
-  return {lit,off,glim,W:x,cH,cM};
+  const lit=[],glim=[];let x=0;
+  const put=str=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch];for(const k in SEG){if(!M.includes(k))continue;
+    lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+x,py])));glim.push(hl(k,M).map(([px,py])=>sk([px+x,py])))}x+=60});
+  put(hs);x+=14;lit.push(sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;put(ms);
+  return {lit,glim,W:x};
 }
 const pts=s=>s.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
 const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -214,7 +210,7 @@ let shown=null;
 function show(hs,ms,instant){
   const g=layout(hs,ms),t=$("tijd");
   let u=Math.min(innerHeight*.40,innerWidth*.22)/100*zoomF();if(g.W*u>innerWidth*.97)u=innerWidth*.97/g.W;
-  t.style.width=g.W*u+"px";t.style.height=100*u+"px";$("labH").style.left=g.cH*u+"px";$("labM").style.left=g.cM*u+"px";
+  t.style.width=g.W*u+"px";t.style.height=100*u+"px";
   const L=makeLayer(g,u),old=[...t.querySelectorAll(".laag")];shown=[hs,ms];
   if(instant||!old.length){old.forEach(drop);t.prepend(L);return}
   // new minute: the new glass fades in over the old one (soft, never a hard jump); wait until the lens map is decoded
@@ -242,7 +238,7 @@ let st = JSON.parse(localStorage.getItem(K) || "null") || {acc:0, since:null}; /
 const save = () => localStorage.setItem(K, JSON.stringify(st));
 const elapsed = () => st.acc + (st.since ? Date.now() - st.since : 0);
 
-let lastHour = -1, lastText = "";
+let lastHour = -1, lastText = "", note = "", noteEnd = 0; // note = short status message (reset prompt) that the 1 s tick must not wipe
 // optional: index.html?adem=2 lets the balls breathe twice as fast (default 1 = very slow, made for time-lapse)
 { const a = parseFloat(new URLSearchParams(location.search).get("adem")); if (a > 0) document.documentElement.style.setProperty("--adem", a); }
 
@@ -270,17 +266,19 @@ function render(){
   }
   setPalette(elapsed());
   document.body.classList.toggle("paused", !st.since);
-  $("status").textContent = st.since ? "working" : (st.acc ? "paused" : "ready to start");
+  const s = Date.now() < noteEnd ? note : st.since ? "working" : (st.acc ? "paused" : "ready to start");
+  if ($("status").textContent !== s) $("status").textContent = s;
 }
 function toggle(){
   if (st.since){ st.acc += Date.now() - st.since; st.since = null; }
   else st.since = Date.now();
-  save(); render(); keepAwake();
+  noteEnd = 0; save(); render(); keepAwake();
 }
 let resetArm = 0;
 function reset(){
-  if (Date.now() - resetArm < 1500){ st = {acc:0, since:null}; save(); lastHour=-1; render(); $("status").textContent="reset"; resetArm=0; }
-  else { resetArm = Date.now(); $("status").textContent = "press R again to reset"; setTimeout(render,1500); }
+  if (Date.now() - resetArm < 1500){ st = {acc:0, since:null}; save(); lastHour=-1; resetArm=0; note="reset"; keepAwake(); }
+  else { resetArm = Date.now(); note = "press R again to reset"; }
+  noteEnd = Date.now() + 1500; render(); setTimeout(render,1520);
 }
 function fullscreen(){
   if (document.fullscreenElement) document.exitFullscreen();
@@ -290,13 +288,18 @@ function fullscreen(){
 let lock = null;
 async function keepAwake(){
   try{
-    if (st.since && !lock && "wakeLock" in navigator){ lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release",()=>lock=null); }
-    if (!st.since && lock){ lock.release(); lock = null; }
+    if (st.since && !lock && "wakeLock" in navigator){
+      const l = await navigator.wakeLock.request("screen");
+      if (!st.since || lock){ l.release(); return; } // paused again (or a second request won) while this one was pending
+      lock = l; l.addEventListener("release",()=>{ if (lock === l) lock = null; });
+    }
+    if (!st.since && lock){ const l = lock; lock = null; l.release(); }
   }catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) keepAwake(); });
 
 addEventListener("keydown", e=>{
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; // a held key must not toggle/reset; Cmd+R, Cmd+F etc. stay the browser's
   if (e.code==="Space"){ e.preventDefault(); toggle(); }
   else if (e.key==="f"||e.key==="F") fullscreen();
   else if (e.key==="r"||e.key==="R") reset();
