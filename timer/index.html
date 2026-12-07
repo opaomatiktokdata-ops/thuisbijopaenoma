@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werktimer · Opa &amp; Oma</title>
+<style>
+@font-face{font-family:"Euclid Circular A";src:url("assets/fonts/EuclidCircularASemiBold.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Euclid Circular A";src:url("assets/fonts/EuclidCircularASemiBold.woff2") format("woff2");font-weight:600;font-display:block}
+
+/* hour colours, animatable so a new hour fades in instead of jumping */
+@property --a{syntax:"<color>";inherits:true;initial-value:#1d3f8f}
+@property --b{syntax:"<color>";inherits:true;initial-value:#5a2a8c}
+@property --c{syntax:"<color>";inherits:true;initial-value:#0f6b5c}
+@property --d{syntax:"<color>";inherits:true;initial-value:#b8862b}
+
+:root{color-scheme:dark;--bg:#030305;--goud:217,173,92;--adem:1;
+  --font:"Euclid Circular A",-apple-system,BlinkMacSystemFont,sans-serif;
+  transition:--a 14s ease,--b 14s ease,--c 14s ease,--d 14s ease}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{margin:0;height:100%;overflow:hidden;color:rgb(var(--goud));font-family:var(--font);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;cursor:default}
+body.idle{cursor:none}
+
+/* gradient balls: each one breathes in place (grow / shrink), no sliding, no blur haze */
+#aura{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;transition:opacity 2.4s ease}
+#aura i{--x:var(--a);position:absolute;border-radius:50%;will-change:transform;
+  width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);mix-blend-mode:screen;
+  background:radial-gradient(closest-side,
+    color-mix(in srgb,var(--x) 96%,transparent) 0%,
+    color-mix(in srgb,var(--x) 84%,transparent) 30%,
+    color-mix(in srgb,var(--x) 46%,transparent) 58%,
+    color-mix(in srgb,var(--x) 14%,transparent) 82%,transparent 100%);
+  animation:adem calc(var(--t)/var(--adem)) cubic-bezier(.45,0,.55,1) infinite alternate;animation-delay:calc(var(--d0)/var(--adem))}
+#aura i:nth-child(1){--x:var(--a);--s:58vmax;left:20vw;top:26vh;--t:112s;--d0:-20s}
+#aura i:nth-child(2){--x:var(--b);--s:50vmax;left:74vw;top:66vh;--t:134s;--d0:-90s}
+#aura i:nth-child(3){--x:var(--c);--s:46vmax;left:56vw;top:22vh;--t:96s;--d0:-48s}
+#aura i:nth-child(4){--x:var(--d);--s:34vmax;left:36vw;top:74vh;--t:124s;--d0:-70s}
+#aura i:nth-child(5){--x:var(--b);--s:36vmax;left:6vw;top:80vh;--t:148s;--d0:-12s}
+#aura i:nth-child(6){--x:var(--a);--s:40vmax;left:94vw;top:14vh;--t:104s;--d0:-64s}
+#aura i:nth-child(7){--x:var(--d);--s:22vmax;left:66vw;top:50vh;--t:88s;--d0:-33s}
+@keyframes adem{from{transform:scale(.7);opacity:.6}to{transform:scale(1.22);opacity:.96}}
+#vig{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 78% 74% at 50% 48%,transparent 30%,rgba(2,2,4,.5) 68%,rgba(2,2,4,.93) 100%)}
+
+/* time: one layer per shown time = shadow + glass (backdrop refraction) + specular highlights */
+main{position:fixed;inset:0;display:grid;place-items:center}
+.klok{display:grid;justify-items:center}
+.tijd{position:relative}
+.laag{position:absolute}
+.laag>*{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 1s ease,filter 4s ease}
+.laag .glas{-webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.6);backdrop-filter:var(--lens,blur(7px) saturate(1.9) brightness(1.6));
+  background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 46%,rgba(255,255,255,.06))}
+body.paused .laag .onder{opacity:.5}
+body.paused .laag .glas{opacity:.46}
+body.paused .laag .glans{opacity:.4}
+body .laag.weg>*{opacity:0}
+body.uurslag .laag .glans{filter:brightness(1.7) drop-shadow(0 0 1.2vw rgba(241,208,138,.45))}
+body.paused #aura{opacity:.6}
+body.paused #aura i{animation-play-state:paused}
+
+.tijd small{position:absolute;top:100%;margin-top:3.4vh;transform:translateX(-50%);white-space:nowrap;
+  font:500 clamp(12px,1.15vw,19px)/1 var(--font);letter-spacing:.44em;margin-right:-.44em;text-indent:.44em;text-transform:uppercase;color:rgba(var(--goud),.72)}
+.status{display:flex;align-items:center;gap:1.5em;height:1em;margin-top:calc(3.4vh + clamp(12px,1.15vw,19px) + 5.2vh);
+  font:500 clamp(11px,1vw,16px)/1 var(--font);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:rgba(var(--goud),.58);white-space:nowrap}
+.status::before,.status::after{content:"";width:4.5em;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--goud),.5))}
+.status::after{transform:scaleX(-1)}
+
+.logo{position:fixed;left:2.6vw;top:2.6vw;height:clamp(16px,1.7vw,28px);aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#f7e2a8,#d9ad5c 45%,#a87a32);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
+.hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 clamp(11px,.9vw,14px)/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
+.hint kbd{font:inherit;border:1px solid rgba(var(--goud),.3);border-radius:5px;padding:1px 7px;margin:0 3px}
+body.idle .hint{opacity:0}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){:root{--adem:.4}}
+</style>
+</head>
+<body class="paused">
+<div id="aura"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="vig"></div>
+
+<div class="logo" role="img" aria-label="Opa &amp; Oma"></div>
+
+<svg id="defs" aria-hidden="true"><defs>
+  <!-- contact shadow around the glass (outside the shape only) -->
+  <filter id="sch" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.8"/><feOffset dy="3" result="s"/>
+    <feComponentTransfer in="s"><feFuncA type="linear" slope=".6"/></feComponentTransfer>
+    <feComposite operator="out" in2="SourceAlpha"/>
+  </filter>
+  <!-- convex volume: soft inner shade on the far side, warm reflected light on the lower rim -->
+  <filter id="binnen" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dx="-2" dy="-2.6" result="o"/>
+    <feComposite in="SourceAlpha" in2="o" operator="out"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+  </filter>
+  <filter id="spec" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.7" result="bol"/>
+    <feSpecularLighting in="bol" surfaceScale="11" specularConstant=".7" specularExponent="12" lighting-color="#ffdca6"><feDistantLight azimuth="55" elevation="38"/></feSpecularLighting>
+    <feGaussianBlur stdDeviation=".9"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="zacht" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190"><feGaussianBlur stdDeviation="1.05"/></filter>
+  <linearGradient id="rand" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="100">
+    <stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#ffe2b0" stop-opacity=".34"/>
+  </linearGradient>
+  <linearGradient id="lijf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+    <stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
+  </linearGradient>
+</defs></svg>
+
+<main>
+  <div class="klok">
+    <div class="tijd" id="tijd"><small id="labH">uur</small><small id="labM">minuten</small></div>
+    <div class="status" id="status">klaar om te starten</div>
+  </div>
+</main>
+
+<div class="hint"><kbd>spatie</kbd> start / pauze &nbsp;·&nbsp; <kbd>F</kbd> volledig scherm &nbsp;·&nbsp; <kbd>R</kbd> 2× = op nul</div>
+
+<script>
+// One palette per hour (colours from the Nutricia breakdown + extras). Hour 0 = first palette, then cycles.
+const PAL = [ // night jewel tones, one set per hour
+  ["#1d3f8f","#5a2a8c","#0f6b5c","#b8862b"], // sapphire / amethyst / emerald / gold
+  ["#7a1e3c","#b8862b","#3a1f6e","#1d3f8f"], // ruby + gold
+  ["#0f6b5c","#1b4f72","#2c7a6b","#a88a3d"], // deep emerald
+  ["#4b2a86","#8a2f6a","#1d3f8f","#c19a4b"], // midnight violet
+  ["#123a6b","#1f5f8b","#0d4d5c","#9c7a3c"], // ocean night
+  ["#8a5a1c","#6b2a3c","#2a2f6e","#c9a25a"], // cognac
+  ["#3a1f6e","#1d3f8f","#6a2a7c","#0f6b5c"], // aurora
+  ["#6b1e2c","#8a4a1c","#3a1f4e","#b8862b"], // bordeaux
+];
+// ---- seven-segment geometry (units: one digit = 60 x 100) ----
+const T=15,G=4.4,P=20,TAN=Math.tan(6*Math.PI/180),NS="http://www.w3.org/2000/svg";
+// every segment is a fat capsule (bubble): fully round ends, drawn as a fine polygon
+const arc=(cx,cy,r,a0)=>Array.from({length:17},(_,i)=>{const a=a0+Math.PI*i/16;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const hz=(x1,x2,y,r=T/2)=>[...arc(x2-r,y,r,-Math.PI/2),...arc(x1+r,y,r,Math.PI/2)];
+const vt=(x,y1,y2,r=T/2)=>[...arc(x,y2-r,r,0),...arc(x,y1+r,r,Math.PI)];
+const SEG={a:hz(5+G,55-G,5),b:vt(55,5+G,50-G),c:vt(55,50+G,95-G),d:hz(5+G,55-G,95),e:vt(5,50+G,95-G),f:vt(5,5+G,50-G),g:hz(5+G,55-G,50)};
+// bubble highlight: a thin soft streak on the light side (top / left) of every capsule
+const hl=(k)=>{const h="adg".includes(k),y={a:5,d:95,g:50}[k],x="bc".includes(k)?55:5,v="bf".includes(k)?[5+G,50-G]:[50+G,95-G];
+  return h?hz(5+G+4.2,55-G-4.2,y-3.2,1.35):vt(x-3.2,v[0]+4.2,v[1]-4.2,1.35)};
+const MAP=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
+const dot=(x,y,r=7)=>[...arc(x+5,y+5,r,0),...arc(x+5,y+5,r,Math.PI)];
+const sk=([x,y])=>[x+(50-y)*TAN,y]; // italic slant, like skewX(-6deg) around the middle
+function layout(hs,ms){
+  const lit=[],off=[],glim=[];let x=0;
+  const put=str=>{const x0=x;[...str].forEach((ch,i)=>{if(i)x+=20;for(const k in SEG){const on=MAP[+ch].includes(k);(on?lit:off).push(SEG[k].map(([px,py])=>sk([px+x,py])));if(on)glim.push(hl(k).map(([px,py])=>sk([px+x,py])))}x+=60});return (x0+x)/2};
+  const cH=put(hs);x+=14;lit.push(dot(x+1,26).map(sk),dot(x+1,64).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;const cM=put(ms);
+  return {lit,off,glim,W:x,cH,cM};
+}
+const pts=s=>s.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
+const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+// ---- liquid glass: displacement map from the digit shapes -> SVG filter used as backdrop-filter ----
+// Chrome renders backdrop-filter:url(); elsewhere the CSS fallback (blur + saturate) stays.
+const LENS = CSS.supports("backdrop-filter","url(#x)") && /Chrom(e|ium)\//.test(navigator.userAgent) && !new URLSearchParams(location.search).has("geenlens");
+let nr=0;
+function lensMap(g,w,h){
+  const s=Math.min(1,1000/w),cw=Math.max(2,Math.round(w*s)),ch=Math.max(2,Math.round(h*s)),n=cw*ch;
+  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const cx=cv.getContext("2d",{willReadFrequently:true});
+  const kx=cw/(g.W+2*P),ky=ch/(100+2*P);cx.fillStyle="#fff";
+  g.lit.forEach(sh=>{cx.beginPath();sh.forEach(([x,y],i)=>cx[i?"lineTo":"moveTo"]((x+P)*kx,(y+P)*ky));cx.closePath();cx.fill()});
+  const im=cx.getImageData(0,0,cw,ch),d=im.data;let A=new Float32Array(n),B=new Float32Array(n);
+  for(let i=0;i<n;i++)A[i]=d[i*4+3]/255;
+  // height field = blurred shape (3 box passes ~ gaussian); its slope is the lens bevel
+  const r=Math.max(1,Math.round(3.3*kx));
+  const pass=(src,dst,len,cnt,step,stride)=>{for(let l=0;l<cnt;l++){const o=l*stride;let acc=0;
+    for(let i=-r;i<=r;i++)acc+=src[o+Math.min(len-1,Math.max(0,i))*step];
+    for(let i=0;i<len;i++){dst[o+i*step]=acc/(2*r+1);acc+=src[o+Math.min(len-1,i+r+1)*step]-src[o+Math.max(0,i-r)*step]}}};
+  for(let k=0;k<3;k++){pass(A,B,cw,ch,1,cw);pass(B,A,ch,cw,cw,1)}
+  const gx=new Float32Array(n),gy=new Float32Array(n);let mx=1e-6;
+  for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){const i=y*cw+x;gx[i]=A[i+1]-A[i-1];gy[i]=A[i+cw]-A[i-cw];const m=Math.hypot(gx[i],gy[i]);if(m>mx)mx=m}
+  for(let i=0;i<n;i++){ // slope points inward (towards the glass body): the rim pulls the background in like a convex lens
+    d[i*4]=128+127*Math.max(-1,Math.min(1,gx[i]/mx));d[i*4+1]=128+127*Math.max(-1,Math.min(1,gy[i]/mx));d[i*4+2]=128;d[i*4+3]=255}
+  cx.putImageData(im,0,0);return cv.toDataURL("image/png");
+}
+function lensFilter(g,w,h,u){
+  const id="lens"+(++nr),f=mk("filter",{id,x:0,y:0,width:w,height:h,filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse","color-interpolation-filters":"sRGB"});
+  const img=mk("feImage",{x:0,y:0,width:w,height:h,preserveAspectRatio:"none",result:"kaart"}),url=lensMap(g,w,h);
+  img.setAttribute("href",url);img.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",url);f.appendChild(img);
+  f.appendChild(mk("feGaussianBlur",{in:"SourceGraphic",stdDeviation:(u*.38).toFixed(2),result:"mat"})); // subtle frosted body
+  const S=u*44; // bend strength in px; red bends more than blue = chromatic fringe on the rims
+  [["r",1.16,"1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],["g",1,"0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],["b",.84,"0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"]].forEach(([c,k,m])=>{
+    f.appendChild(mk("feDisplacementMap",{in:"mat",in2:"kaart",scale:(S*k).toFixed(1),xChannelSelector:"R",yChannelSelector:"G",result:"d"+c}));
+    f.appendChild(mk("feColorMatrix",{in:"d"+c,type:"matrix",values:m,result:c}))});
+  f.appendChild(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}));
+  f.appendChild(mk("feBlend",{in:"rg",in2:"b",mode:"screen",result:"rgb"}));
+  f.appendChild(mk("feColorMatrix",{in:"rgb",type:"saturate",values:"1.55",result:"vol"}));
+  const ct=mk("feComponentTransfer",{in:"vol"}); // lift: glass gathers light, keeps digits readable on dark areas
+  ["R","G","B"].forEach(c=>ct.appendChild(mk("feFunc"+c,{type:"linear",slope:"1.5",intercept:".035"})));f.appendChild(ct);
+  document.querySelector("#defs defs").appendChild(f);return id;
+}
+function makeLayer(g,u){
+  const w=Math.round((g.W+2*P)*u),h=Math.round((100+2*P)*u),kx=w/(g.W+2*P),ky=h/(100+2*P);
+  const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-P*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
+  const vb=`${-P} ${-P} ${g.W+2*P} ${100+2*P}`,poly=(arr,a)=>arr.map(s=>`<polygon points="${pts(s)}" ${a||""}/>`).join("");
+  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"});
+  onder.innerHTML=`<g fill="rgba(255,255,255,.014)" stroke="rgba(255,255,255,.032)" stroke-width=".3">${poly(g.off)}</g><g filter="url(#sch)">${poly(g.lit)}</g>`;
+  const glas=document.createElement("div");glas.className="glas";
+  const clip="path('"+g.lit.map(s=>"M"+s.map(([x,y])=>((x+P)*kx).toFixed(2)+" "+((y+P)*ky).toFixed(2)).join("L")+"Z").join("")+"')";
+  glas.style.clipPath=clip;glas.style.webkitClipPath=clip;
+  if(LENS){L.dataset.f=lensFilter(g,w,h,u);glas.style.setProperty("--lens",`url(#${L.dataset.f})`)}
+  const glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
+  glans.innerHTML=`<g filter="url(#binnen)">${poly(g.lit)}</g><g filter="url(#spec)">${poly(g.lit)}</g><g fill="#fff" fill-opacity=".72" filter="url(#zacht)">${poly(g.glim)}</g><g fill="url(#lijf)" stroke="url(#rand)" stroke-width=".45" stroke-linejoin="round">${poly(g.lit)}</g>`;
+  L.append(onder,glas,glans);return L;
+}
+const drop=L=>{if(L.dataset.f){const f=document.getElementById(L.dataset.f);if(f)f.remove()}L.remove()};
+let shown=null;
+function show(hs,ms,instant){
+  const g=layout(hs,ms),t=$("tijd");
+  let u=Math.min(innerHeight*.40,innerWidth*.22)/100;if(g.W*u>innerWidth*.84)u=innerWidth*.84/g.W;
+  t.style.width=g.W*u+"px";t.style.height=100*u+"px";$("labH").style.left=g.cH*u+"px";$("labM").style.left=g.cM*u+"px";
+  const L=makeLayer(g,u),old=[...t.querySelectorAll(".laag")];shown=[hs,ms];
+  if(instant||!old.length){old.forEach(drop);t.prepend(L);return}
+  // new minute: the new glass fades in over the old one (soft, never a hard jump); wait until the lens map is decoded
+  L.classList.add("weg");t.prepend(L);
+  setTimeout(()=>{L.classList.remove("weg");old.forEach(o=>{o.classList.add("weg");setTimeout(()=>drop(o),1300)})},450);
+}
+let rsT;addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>shown&&show(shown[0],shown[1],true),160)});
+
+const $ = id => document.getElementById(id);
+const K = "werktimer.v1";
+let st = JSON.parse(localStorage.getItem(K) || "null") || {acc:0, since:null}; // acc = ms banked, since = Date.now() when running
+const save = () => localStorage.setItem(K, JSON.stringify(st));
+const elapsed = () => st.acc + (st.since ? Date.now() - st.since : 0);
+
+let lastHour = -1, lastText = "";
+// optional: index.html?adem=2 lets the balls breathe twice as fast (default 1 = very slow, made for time-lapse)
+{ const a = parseFloat(new URLSearchParams(location.search).get("adem")); if (a > 0) document.documentElement.style.setProperty("--adem", a); }
+
+function setPalette(hour){
+  const p = PAL[hour % PAL.length], r = document.documentElement.style;
+  ["--a","--b","--c","--d"].forEach((v,i)=>r.setProperty(v,p[i]));
+}
+function render(){
+  const min = Math.floor(elapsed()/60000), h = Math.floor(min/60), m = min%60;
+  const txt = h + ":" + String(m).padStart(2,"0");
+  if (txt !== lastText){ show(String(h), String(m).padStart(2,"0"), lastText === ""); lastText = txt; }
+  if (h !== lastHour){
+    // new hour: the palette fades over and the rim light glows up once, slowly
+    if (lastHour !== -1 && h > lastHour){ document.body.classList.add("uurslag"); setTimeout(()=>document.body.classList.remove("uurslag"), 5000); }
+    setPalette(h); lastHour = h;
+  }
+  document.body.classList.toggle("paused", !st.since);
+  $("status").textContent = st.since ? "aan het werk" : (st.acc ? "pauze" : "klaar om te starten");
+}
+function toggle(){
+  if (st.since){ st.acc += Date.now() - st.since; st.since = null; }
+  else st.since = Date.now();
+  save(); render(); keepAwake();
+}
+let resetArm = 0;
+function reset(){
+  if (Date.now() - resetArm < 1500){ st = {acc:0, since:null}; save(); lastHour=-1; render(); $("status").textContent="op nul gezet"; resetArm=0; }
+  else { resetArm = Date.now(); $("status").textContent = "nog een keer R = op nul"; setTimeout(render,1500); }
+}
+function fullscreen(){
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(()=>{});
+}
+// keep the MacBook screen on while the timer runs
+let lock = null;
+async function keepAwake(){
+  try{
+    if (st.since && !lock && "wakeLock" in navigator){ lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release",()=>lock=null); }
+    if (!st.since && lock){ lock.release(); lock = null; }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) keepAwake(); });
+
+addEventListener("keydown", e=>{
+  if (e.code==="Space"){ e.preventDefault(); toggle(); }
+  else if (e.key==="f"||e.key==="F") fullscreen();
+  else if (e.key==="r"||e.key==="R") reset();
+});
+document.addEventListener("dblclick", fullscreen);
+
+// hide cursor + hints after 3 s without mouse movement
+let idleT; function wake(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),3000); }
+addEventListener("mousemove", wake); wake();
+
+render(); keepAwake();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
