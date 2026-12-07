@@ -11,37 +11,55 @@ const som=a=>a.reduce((s,x)=>s+(x||0),0);
 const S=D.stand||{};
 document.querySelectorAll("[data-stand]").forEach(e=>{const d=S[e.dataset.stand];if(d)e.textContent=dat(d)});
 
-const R=D.reels,ST=D.stories;
-const rv=k=>som(R.map(r=>r[k])),sv=som(ST.map(s=>s.views));
+const C=D.campagnen,R=C.flatMap(c=>c.reels),ST=C.flatMap(c=>c.stories);
+document.querySelectorAll("[data-n]").forEach(e=>e.textContent=e.dataset.n==="reels"?R.length:ST.length);
 const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926"];
 const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
-$("#tsub").textContent=`Drie Reels en vier Stories uit de campagnes van Halloween en Sinterklaas, stand ${dat(S.auto)}.`;
+const rv=(rs,k)=>som(rs.map(r=>r[k])),sv=ss=>som(ss.map(s=>s.views));
+const zonder=rs=>rs.filter(r=>r.inter==null).length;
+
+$("#tsub").textContent=`${C.length} campagnes, ${R.length} Reels en ${ST.length} Stories, stand ${dat(S.auto)}.`;
 const kp=[
- ["Weergaven",rv("views")+sv,`Reels ${nf.format(rv("views"))} plus Stories ${nf.format(sv)}, opgeteld`,1],
- ["Bereik",rv("bereik"),"Reels, per Reel opgeteld"],
- ["Netto interacties",rv("inter"),"Reels, per Reel opgeteld"],
- ["Gedeeld",rv("gedeeld"),"Reels, per Reel opgeteld"],
- ["Opgeslagen",rv("saves"),"Reels, per Reel opgeteld"],
- ["Reacties",rv("reacties"),"Reels, per Reel opgeteld"]];
+ ["Weergaven",rv(R,"views")+sv(ST),`Reels ${nf.format(rv(R,"views"))} plus Stories ${nf.format(sv(ST))}, opgeteld`,1],
+ ["Bereik",rv(R,"bereik"),"Reels, per Reel opgeteld"],
+ ["Netto interacties",rv(R,"inter"),zonder(R)?"Reels waarvoor Instagram netto interacties geeft":"Reels, per Reel opgeteld"],
+ ["Gedeeld",rv(R,"gedeeld"),"Reels, per Reel opgeteld"],
+ ["Opgeslagen",rv(R,"saves"),"Reels, per Reel opgeteld"],
+ ["Reacties",rv(R,"reacties"),"Reels, per Reel opgeteld"]];
 $("#kpis").innerHTML=kp.map(([k,v,sub,g],i)=>{const c=KC[i];return `<div class="kpi${g?" groot":""}" style="--gl:${rgba(c,.26)}"><span>${k}</span><b>${nf.format(v)}</b><small class="ksub">${esc(sub)}</small></div>`}).join("");
-$("#tnoot").textContent="Alle totalen zijn een optelling van de cijfers hieronder. Bereik is per Reel opgeteld, dus een account dat meer dan een Reel zag telt meerdere keren mee.";
+$("#tnoot").textContent="Alle totalen zijn een optelling van de cijfers hieronder. Bereik is per Reel opgeteld, dus een account dat meer dan een Reel zag telt meerdere keren mee. Facebook-weergaven van het filmpje van februari zijn niet meegeteld."+(zonder(R)?` Voor ${zonder(R)} Reel${zonder(R)>1?"s":""} geeft Instagram geen netto interacties.`:"");
 
-function curve(a,dur){if(!a||a.length<2)return"";const w=300,h=64,mx=100;const pts=a.map(([t,p])=>[t/dur*w,h-2-p/mx*(h-6)]);
+function curve(a,dur,id){if(!a||a.length<2)return"";const w=300,h=64;const pts=a.map(([t,p])=>[t/dur*w,h-2-p/100*(h-6)]);
  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
- return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${dur|0}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7ab8" stop-opacity=".4"/><stop offset="1" stop-color="#ff7ab8" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#g${dur|0})"/><path d="${d}" fill="none" stroke="#ff7ab8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7ab8" stop-opacity=".4"/><stop offset="1" stop-color="#ff7ab8" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff7ab8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const at=(a,t)=>{let b=a[0];for(const x of a){if(x[0]<=t)b=x;else break}return b[1]};
-$("#reelrij").innerHTML=R.map(r=>{
- const st=[["Weergaven",r.views],["Bereik",r.bereik],["Netto interacties",r.inter],["Gedeeld",r.gedeeld],["Opgeslagen",r.saves],["Reacties",r.reacties]];
- const ret=r.ret?`<div class="rt"><div class="rt-k"><span>Kijkers die blijven kijken</span><em>na 3 s <b>${Math.round(at(r.ret,3))}%</b></em><em>na 30 s <b>${Math.round(at(r.ret,30))}%</b></em></div>${curve(r.ret,r.duur)}<div class="rt-x"><span>0:00</span><span>${mmss(r.duur)}</span></div></div>`:"";
- const kt=r.kijktijd?`<span class="kt">Gemiddelde kijktijd <b>${esc(r.kijktijd)}</b></span>`:"";
- const knop=r.detail?`<a class="knop" href="${r.detail}">Bekijk de volledige terugblik<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a>`:`<a class="knop los" href="${r.url}" target="_blank" rel="noopener">Bekijk op Instagram<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a>`;
- return `<article class="rk"><img class="th" src="${r.thumb}" alt="" loading="lazy"><div class="rb"><header><small>${dat(r.datum)} · ${mmss(r.duur)} min</small><h3>${esc(r.naam)}</h3><p>${esc(r.sub)}</p></header>
- <div class="st">${st.map(([k,v],i)=>`<div class="${i===0?"w":""}"><span>${k}</span><b>${num(v)}</b></div>`).join("")}</div>${kt}${ret}${knop}</div></article>`}).join("");
+const pijl='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
 
-$("#storyrij").innerHTML=ST.map(s=>{
+function reelKaart(r){
+ const st=[["Weergaven",r.views],["Bereik",r.bereik],["Netto interacties",r.inter],["Gedeeld",r.gedeeld],["Opgeslagen",r.saves],["Reacties",r.reacties]];
+ const ret=r.ret?`<div class="rt"><div class="rt-k"><span>Kijkers die blijven kijken</span><em>na 3 s <b>${Math.round(at(r.ret,3))}%</b></em><em>na 30 s <b>${Math.round(at(r.ret,30))}%</b></em></div>${curve(r.ret,r.duur,r.id)}<div class="rt-x"><span>0:00</span><span>${mmss(r.duur)}</span></div></div>`
+  :`<p class="geen-ret">Het kijkgedrag van deze Reel is niet meer op te vragen, Instagram bewaart het ongeveer 90 dagen.</p>`;
+ const kt=r.kijktijd?`<span class="kt">Gemiddelde kijktijd <b>${esc(r.kijktijd)}</b></span>`:"";
+ const fb=r.fb_views?`<span class="kt">Ook op Facebook <b>${nf.format(r.fb_views)}</b> weergaven</span>`:"";
+ const stand=r.stand?`<span class="kt">Cijfers van ${dat(r.stand)}</span>`:"";
+ const knop=r.detail?`<a class="knop" href="${r.detail}">Bekijk de volledige terugblik${pijl}</a>`:`<a class="knop los" href="${r.url}" target="_blank" rel="noopener">Bekijk op Instagram${pijl}</a>`;
+ return `<article class="rk"><img class="th" src="${r.thumb}" alt="" loading="lazy"><div class="rb"><header><small>${dat(r.datum)} · ${mmss(r.duur)} min</small><h3>${esc(r.naam)}</h3><p>${esc(r.sub)}</p></header>
+ <div class="st">${st.map(([k,v],i)=>`<div class="${i===0?"w":""}"><span>${k}</span><b>${num(v)}</b></div>`).join("")}</div>${kt}${fb}${stand}${ret}${knop}</div></article>`}
+function storyKaart(s){
  const extra=[["Bereik",s.bereik],["Reacties",s.reacties],["Gedeeld",s.gedeeld],["Stickertikken",s.sticker]].filter(x=>x[1]!=null);
- return `<article class="sk2"><span class="bdg">Story · ${esc(s.campagne)}</span><h3>${esc(s.naam)}</h3><small>${dat(s.datum)}</small><div class="sv"><span>Weergaven</span><b>${nf.format(s.views)}</b></div>${extra.length?`<div class="sx">${extra.map(([k,v])=>`<div><span>${k}</span><b>${nf.format(v)}</b></div>`).join("")}</div>`:""}</article>`}).join("");
-const E=D.story_extra;
-$("#snoot").textContent=`De drie Halloween-Stories hadden samen ${nf.format(E.klikken)} klikken op links en ${nf.format(E.antwoorden)} antwoorden (Meta Business Suite, ${dat(E.stand)}). Die cijfers staan niet per Story in Business Suite.`;
-$("#voet").textContent=`Reels uit Instagram en Meta Business Suite, stand ${dat(S.auto)}. Stories uit Meta Business Suite, Halloween van ${dat(D.stand.story_halloween)} en Sinterklaas van ${dat(D.stand.story_sinterklaas)}. Kijkgedrag gemeten op ${dat(S.ret)}.`;
+ return `<article class="sk2"><span class="bdg">Story</span><h3>${esc(s.naam)}</h3><small>${dat(s.datum)}</small><div class="sv"><span>Weergaven</span><b>${nf.format(s.views)}</b></div>${extra.length?`<div class="sx">${extra.map(([k,v])=>`<div><span>${k}</span><b>${nf.format(v)}</b></div>`).join("")}</div>`:""}</article>`}
+
+$("#campagnes").innerHTML=C.map(c=>{
+ const rs=c.reels,ss=c.stories,datums=[...rs.map(r=>r.datum),...ss.map(s=>s.datum)].sort();
+ const per=datums[0]===datums[datums.length-1]?dat(datums[0]):`${dat(datums[0])} tot ${dat(datums[datums.length-1])}`;
+ const tel=[["Weergaven",rv(rs,"views")+sv(ss)],["Bereik",rv(rs,"bereik")],...(zonder(rs)?[]:[["Netto interacties",rv(rs,"inter")]]),["Gedeeld",rv(rs,"gedeeld")],["Opgeslagen",rv(rs,"saves")],["Reacties",rv(rs,"reacties")]];
+ const sub=ss.length?`Reels ${nf.format(rv(rs,"views"))} plus Stories ${nf.format(sv(ss))}, opgeteld`:"";
+ const ex=c.story_extra?`<p class="noot">De Halloween-Stories hadden samen ${nf.format(c.story_extra.klikken)} klikken op links en ${nf.format(c.story_extra.antwoorden)} antwoorden (Meta Business Suite, ${dat(c.story_extra.stand)}). Die cijfers staan niet per Story in Business Suite.</p>`:"";
+ return `<section class="pan sec camp" id="c-${c.id}"><div class="ch"><div><h2>${esc(c.naam)}</h2><p class="sub">${c.thema?esc(c.thema)+" · ":""}${per}</p></div></div>
+ <div class="ctot">${tel.map(([k,v],i)=>`<div class="${i===0?"w":""}"><span>${k}</span><b>${nf.format(v)}</b>${i===0&&sub?`<small>${sub}</small>`:""}</div>`).join("")}</div>
+ <div class="reels">${rs.map(reelKaart).join("")}</div>
+ ${ss.length?`<h3>Stories</h3><div class="stories">${ss.map(storyKaart).join("")}</div>${ex}`:""}</section>`}).join("");
+
+const stGraph=Object.values(S).length;
+$("#voet").textContent=`Reels uit Instagram en Meta Business Suite, stand ${dat(S.auto)}. Het WK-filmpje en het filmpje van februari staan op de laatste Instagram-meting (zie de datum bij de kaart). Stories uit Meta Business Suite. Kijkgedrag gemeten rond ${dat(S.ret)}.`;
 })();
