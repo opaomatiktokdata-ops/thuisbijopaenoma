@@ -70,7 +70,7 @@ body.paused #aura i{animation-play-state:paused}
 .logo{position:fixed;left:2.6vw;top:2.6vw;height:clamp(16px,1.7vw,28px);aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#ece4d4,#a89e8c 50%,#cfc6b4);-webkit-mask:url(assets/logo-wit.svg) left center/contain no-repeat;mask:url(assets/logo-wit.svg) left center/contain no-repeat}
 .hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 clamp(11px,.9vw,14px)/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
 .hint kbd{font:inherit;border:1px solid rgba(var(--goud),.3);border-radius:5px;padding:1px 7px;margin:0 3px}
-body.idle .hint{opacity:0}
+body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 #defs{position:absolute;width:0;height:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){:root{--adem:.4}}
 </style>
@@ -203,7 +203,7 @@ function makeLayer(g,u){
   const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-P*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
   const vb=`${-P} ${-P} ${g.W+2*P} ${100+2*P}`,poly=(arr,a)=>arr.map(s=>`<polygon points="${pts(s)}" ${a||""}/>`).join("");
   const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"});
-  onder.innerHTML=`<g fill="rgba(255,255,255,.014)" stroke="rgba(255,255,255,.032)" stroke-width=".3">${poly(g.off)}</g><g filter="url(#sch)">${poly(g.lit)}</g>`;
+  onder.innerHTML=`<g filter="url(#sch)">${poly(g.lit)}</g>`;
   const glas=document.createElement("div");glas.className="glas";
   const clip="path('"+g.lit.map(s=>"M"+s.map(([x,y])=>((x+P)*kx).toFixed(2)+" "+((y+P)*ky).toFixed(2)).join("L")+"Z").join("")+"')";
   glas.style.clipPath=clip;glas.style.webkitClipPath=clip;
