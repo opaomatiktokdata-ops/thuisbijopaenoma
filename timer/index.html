@@ -144,9 +144,10 @@ const sm=(Q,r=.9)=>{const n=Q.length,o=[];for(let i=0;i<n;i++){const v=Q[i],a=Q[
 const sk=([x,y])=>[x+(50-y)*TAN,y]; // TAN=0: upright
 function layout(hs,ms){
   const lit=[],glim=[];let x=0;
-  const put=str=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch];for(const k in SEG){if(!M.includes(k))continue;
-    lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+x,py])));glim.push(hl(k,M).map(([px,py])=>sk([px+x,py])))}x+=60});
-  put(hs);x+=14;lit.push(sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;put(ms);
+  const put=(str,smal)=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch],nauw=smal&&ch==="1",o=x+(nauw?-45:ch==="1"&&i===str.length-1?-50:0); // a 1 hugs its neighbour: in the hours a narrow slot (changes only hourly); in the minutes the last digit shifts left next to the one before, the tens digit stays right next to the following one
+    for(const k in SEG){if(!M.includes(k))continue;
+    lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+o,py])));glim.push(hl(k,M).map(([px,py])=>sk([px+o,py])))}x+=nauw?15:60});
+  put(hs,true);x+=14;lit.push(sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;put(ms);
   return {lit,glim,W:x};
 }
 const pts=s=>s.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
