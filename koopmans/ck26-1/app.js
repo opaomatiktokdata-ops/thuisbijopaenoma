@@ -26,7 +26,7 @@ function at(arr,t){if(t<=arr[0][0])return arr[0][1];for(let i=1;i<arr.length;i++
 
 /* ---------- opbouw: de delen, de enige plek met de namen ---------- */
 let deelEl=[],scrSeg=[],strookEl=[],aan={},strookNu=-1;
-const graf=$("#graf"),svg=$("#svg");let W=0,H=0;const M={l:42,r:14,t:34,b:28},YMAX=108;
+const graf=$("#graf"),svg=$("#svg");let W=0,H=0;const M={l:42,r:14,t:34,b:28};let YMAX=108;
 const X=t=>M.l+(W-M.l-M.r)*t/dur,Y=p=>M.t+(H-M.t-M.b)*(1-p/YMAX);
 const heeftRet=()=>D.kanalen&&D.kanalen.length>0;
 
@@ -36,6 +36,7 @@ function bouwOpbouw(){
  deelEl=$$(".deel",dl);
  deelEl.forEach(b=>b.onclick=()=>{seek(D.segments[+b.dataset.i].start);speel();b.blur()});
  const r=heeftRet();
+ YMAX=108;(D.kanalen||[]).forEach(k=>k.ret.forEach(p=>{if(p[1]>YMAX)YMAX=Math.ceil(p[1]/25)*25}));
  $(".gk").style.display=r?"":"none";graf.style.display=r?"":"none";$("#noot-graf").style.display=r?"":"none";
  const st=$("#strook")||{style:{},innerHTML:"",none:1};if(!st.none){st.style.display=r?"none":"";$("#noot-strook").style.display=r?"none":""}
  $(".eerste").classList.toggle("zondergraf",!r);
@@ -62,7 +63,7 @@ function tekenGraf(){
   if(i)h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${H-M.b}" stroke="rgba(10,10,12,.9)" stroke-width="2"/>`;
   h+=`<rect x="${(x+1).toFixed(1)}" y="${M.t-4}" width="${Math.max(0,w-2).toFixed(1)}" height="3" rx="1.5" fill="${s.c}"/>`;
   h+=`<circle cx="${(x+w/2).toFixed(1)}" cy="${M.t-17}" r="9" fill="${s.c}"/><text x="${(x+w/2).toFixed(1)}" y="${M.t-13.2}" font-size="11" font-weight="700" fill="#0a0a0c" text-anchor="middle">${s.n}</text>`});
- [0,25,50,75,100].forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(160,185,230,${p===100?.3:.12})"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" fill="#7f899d" text-anchor="end">${p}%</text>`});
+ [0,25,50,75,100,125,150].filter(p=>p<=YMAX).forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(160,185,230,${p===100?.3:.12})"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" fill="#7f899d" text-anchor="end">${p}%</text>`});
  [0,30,60,90,120,150].filter(t=>t<=dur).forEach(t=>{h+=`<text x="${X(t)}" y="${H-9}" font-size="11" fill="#7f899d" text-anchor="${t?"middle":"start"}">${mmss(t)}</text>`});
  D.kanalen.forEach(k=>{if(!aan[k.id])return;const pts=glad(k.ret.map(([t,p])=>[X(t),Y(p)]));h+=`<path d="${pts}" fill="none" stroke="${k.kleur}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`});
  h+=`<g id="ph"><line id="phl" y1="${M.t}" y2="${H-M.b}" stroke="#fff" stroke-width="1.5"/><g id="phd"></g></g>`;

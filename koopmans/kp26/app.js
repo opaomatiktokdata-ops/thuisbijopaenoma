@@ -31,7 +31,7 @@ const kp=[
  ["Video's",R.length,"van de zes video's in 2026"]];
 $("#kpis").innerHTML=kp.map(([k,v,sub,g],i)=>{const c=KC[i];return `<div class="kpi${g?" groot":""}" style="--gl:${rgba(c,.26)}"><span>${k}</span><b>${nf.format(v)}</b><small class="ksub">${esc(sub)}</small>${g?bar(dl(R)):""}</div>`}).join("");
 $("#tleg").innerHTML=leg(dl(R));
-$("#tnoot").textContent="Alle totalen zijn een optelling van de cijfers hieronder. Instagram van de eerste drie video's staat op het account van Koopmans Bakken en is voor het laatst gemeten op 8 juli 2026. Die video's zijn sindsdien nog bekeken, dus de echte aantallen liggen hoger. Een streepje betekent dat het kanaal het cijfer niet geeft.";
+$("#tnoot").textContent="Alle totalen zijn een optelling van de cijfers hieronder. Instagram van de eerste drie video's staat op het account van Koopmans Bakken en is voor het laatst gemeten op 8 juli 2026. Die aantallen kunnen sindsdien zijn gestegen. Een streepje betekent dat het kanaal het cijfer niet geeft.";
 $("#tsub").textContent=`${R.length} video's op Instagram, Facebook, TikTok en YouTube, stand ${dat(S.auto)}.`;
 
 function curve(a,dur,id){if(!a||a.length<2)return"";const w=300,h=64;const pts=a.map(([t,p])=>[t/dur*w,h-2-p/100*(h-6)]);
@@ -45,7 +45,7 @@ function reelKaart(r){
  const k=(r.kanalen||[]).slice().sort((a,b)=>b[1]-a[1]);
  const heeftIG=(r.kanalen||[]).some(x=>x[0]==="instagram");
  const ret=r.ret?`<div class="rt"><div class="rt-k"><span>Kijkers die blijven kijken op ${esc(r.ret_bron||"")}</span>${[[10,"10 s"],[30,"30 s"],[60,"1 min"]].filter(([s])=>s<r.duur&&at(r.ret,s)<=100).map(([s,l])=>`<em>na ${l} <b>${Math.round(at(r.ret,s))}%</b></em>`).join("")}</div>${curve(r.ret,r.duur,r.id)}<div class="rt-x"><span>0:00</span><span>${mmss(r.duur)}</span></div></div>`:`<p class="geen-ret">Het kijkgedrag van deze video is niet beschikbaar.</p>`;
- const stand=r.stand&&r.stand<S.auto?`<span class="kt">Instagram voor het laatst gemeten op ${dat(r.ig_stand||r.stand)}</span>`:"";
+ const stand=r.ig_stand?`<span class="kt">Instagram voor het laatst gemeten op ${dat(r.ig_stand)}</span>`:"";
  const knop=`<a class="knop" href="${r.detail}">Bekijk de volledige terugblik${pijl}</a>`;
  return `<article class="rk"><img class="th" src="${r.thumb}" alt="" loading="lazy"><div class="rb"><header><small>${dat(r.datum)} · ${mmss(r.duur)} min</small><h3>${esc(r.naam)}</h3><p>${esc(r.sub)}</p></header>
  <div class="st">${st.map(([k2,v],i)=>`<div class="${i===0?"w":""}"><span>${k2}</span><b>${num(v)}</b></div>`).join("")}</div>${bar(k)}${leg(k)}${stand}${ret}${knop}</div></article>`}
