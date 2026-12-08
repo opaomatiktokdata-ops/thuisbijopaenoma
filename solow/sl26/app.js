@@ -42,7 +42,7 @@ function reelKaart(r){
  const kt=r.kijktijd?`<span class="kt">Gemiddelde kijktijd <b>${esc(r.kijktijd)}</b></span>`:"";
  const fb=r.fb_views?`<span class="kt">Ook op Facebook <b>${nf.format(r.fb_views)}</b> weergaven</span>`:"";
  const stand=r.stand?`<span class="kt">Cijfers van ${dat(r.stand)}</span>`:"";
- const knop=r.detail?`<a class="knop" href="${r.detail}">Bekijk de volledige terugblik${pijl}</a>`:`<a class="knop los" href="${r.url}" target="_blank" rel="noopener">Bekijk op Instagram${pijl}</a>`;
+ const knop=r.detail?`<a class="knop" href="${r.detail}">Bekijk de volledige terugblik${pijl}</a>${r.id!=="sinterklaas"?`<a class="klein" href="${r.url}" target="_blank" rel="noopener">Bekijk op Instagram</a>`:""}`:`<a class="knop los" href="${r.url}" target="_blank" rel="noopener">Bekijk op Instagram${pijl}</a>`;
  return `<article class="rk"><img class="th" src="${r.thumb}" alt="" loading="lazy"><div class="rb"><header><small>${dat(r.datum)} · ${mmss(r.duur)} min</small><h3>${esc(r.naam)}</h3><p>${esc(r.sub)}</p></header>
  <div class="st">${st.map(([k,v],i)=>`<div class="${i===0?"w":""}"><span>${k}</span><b>${num(v)}</b></div>`).join("")}</div>${kt}${fb}${stand}${ret}${knop}</div></article>`}
 function storyKaart(s){
@@ -71,7 +71,7 @@ $("#campagnes").innerHTML=C.filter(c=>c.id!=="sinterklaas").map(c=>{
  const tel=[["Weergaven",rv(rs,"views")+sv(ss)],["Bereik",rv(rs,"bereik")],...(zonder(rs)?[]:[["Netto interacties",rv(rs,"inter")]]),["Gedeeld",rv(rs,"gedeeld")],["Opgeslagen",rv(rs,"saves")],["Reacties",rv(rs,"reacties")]];
  const sub=ss.length?`Reels ${nf.format(rv(rs,"views"))} plus Stories ${nf.format(sv(ss))}, opgeteld`:"";
  const ex=c.story_extra?`<p class="noot">De Halloween-Stories hadden samen ${nf.format(c.story_extra.klikken)} klikken op links en ${nf.format(c.story_extra.antwoorden)} antwoorden (Meta Business Suite, ${dat(c.story_extra.stand)}). Die cijfers staan niet per Story in Business Suite.</p>`:"";
- return `<section class="pan sec camp" id="c-${c.id}"><div class="ch"><div><h2>${esc(c.naam)}</h2><p class="sub">${c.thema?esc(c.thema)+" · ":""}${per}</p></div></div>
+ return `<section class="pan sec camp" id="c-${c.id}"><div class="ch"><div><h2>${esc(c.naam)}</h2><p class="sub">${c.thema?esc(c.thema)+" · ":""}${per}</p></div>${c.detail?`<a class="knop" href="${c.detail}">Bekijk de volledige terugblik${pijl}</a>`:""}</div>
  <div class="ctot">${tel.map(([k,v],i)=>`<div class="${i===0?"w":""}"><span>${k}</span><b>${nf.format(v)}</b>${i===0&&sub?`<small>${sub}</small>`:""}</div>`).join("")}</div>
  <div class="reels">${rs.map(reelKaart).join("")}</div>
  ${ss.length?`<h3>Stories</h3><div class="stories">${ss.map(storyKaart).join("")}</div>${ex}`:""}</section>`}).join("");

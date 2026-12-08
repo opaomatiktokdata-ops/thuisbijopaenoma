@@ -356,3 +356,4 @@ body{font-variant-numeric:tabular-nums}
 .hs{font-size:var(--oo-fs-13);color:var(--muted);line-height:1.45}.hs b{color:var(--text)}
 .hr .knop{margin-top:auto}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.hv,.hr{height:auto}.hv{width:min(100%,360px);margin:auto}}
+.rb .klein{font-size:var(--oo-fs-12);color:var(--muted);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;margin-top:-4px}.camp .ch .knop{margin-top:0;align-self:center}
