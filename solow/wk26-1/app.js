@@ -36,12 +36,12 @@ function bouwOpbouw(){
  deelEl.forEach(b=>b.onclick=()=>{seek(D.segments[+b.dataset.i].start);speel();b.blur()});
  const r=heeftRet();
  $(".gk").style.display=r?"":"none";graf.style.display=r?"":"none";$("#noot-graf").style.display=r?"":"none";
- const st=$("#strook");st.style.display=r?"none":"";$("#noot-strook").style.display=r?"none":"";
+ const st=$("#strook")||{style:{},innerHTML:"",none:1};if(!st.none){st.style.display=r?"none":"";$("#noot-strook").style.display=r?"none":""}
  $(".eerste").classList.toggle("zondergraf",!r);
  aan={};(D.kanalen||[]).forEach(k=>aan[k.id]=true);
  $("#live").innerHTML=(D.kanalen||[]).map(k=>`<button class="chip" type="button" data-k="${k.id}" style="--c:${k.kleur}" aria-pressed="true"><i></i>${k.naam}<b id="p-${k.id}">100%</b></button>`).join("");
  $$(".chip").forEach(b=>b.onclick=()=>{if(D.kanalen.length<2)return;const k=b.dataset.k;aan[k]=!aan[k];b.classList.toggle("uit",!aan[k]);b.setAttribute("aria-pressed",aan[k]);tekenGraf();b.blur()});
- if(!r){st.innerHTML=D.shots.map((s,i)=>`<button type="button" class="fs" data-i="${i}" aria-label="Naar ${mmss(s.start)}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><time>${mmss(s.start)}</time></button>`).join("");
+ if(!r&&!st.none){st.innerHTML=D.shots.map((s,i)=>`<button type="button" class="fs" data-i="${i}" aria-label="Naar ${mmss(s.start)}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><time>${mmss(s.start)}</time></button>`).join("");
   strookEl=$$(".fs",st);strookEl.forEach(b=>b.onclick=()=>{seek(D.shots[+b.dataset.i].start);speel();b.blur()});strookNu=-1}
  else{strookEl=[];st.innerHTML=""}
  $("#scrs").innerHTML=D.segments.map(s=>`<span style="--c:${s.c};left:${(s.start/dur*100).toFixed(3)}%;width:${(s.d/dur*100).toFixed(3)}%"><i></i></span>`).join("");
