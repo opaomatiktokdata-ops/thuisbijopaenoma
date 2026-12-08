@@ -291,3 +291,18 @@ body{font-variant-numeric:tabular-nums}
 .dgrid.drie .kol{display:block;grid-row:auto;padding:0 18px}
 @container (max-width:720px){.dgrid.drie{grid-template-columns:minmax(0,1fr)}.dgrid.drie .kol+.kol{border-left:0;border-top:1px solid var(--line);padding-top:14px}}
 #tab{min-width:0}#tab th{white-space:normal;line-height:1.25;vertical-align:bottom}#tab th,#tab td{padding:11px 8px}#tab th:first-child,#tab td:first-child{padding-left:14px}#tab th:last-child,#tab td:last-child{padding-right:14px}
+
+/* naar de andere SoLow-campagnes */
+.alle{margin-left:var(--oo-sp-12,12px);text-decoration:none;white-space:nowrap;font-size:var(--oo-fs-13);font-weight:600;color:var(--text);padding:6px 12px;border-radius:var(--oo-r-md);border:1px solid var(--line2);background:var(--panel2);transition:.2s}
+.alle:hover{border-color:var(--text)}
+.meer .kaarten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.meer a.kaart{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);padding:10px;border-radius:var(--oo-r-md);border:1px solid var(--line);background:var(--panel2);transition:.2s}
+.meer a.kaart:hover{border-color:var(--line2);transform:translateY(-1px)}
+.meer a.kaart img{width:54px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.meer a.kaart small{display:block;color:var(--muted);font-size:var(--oo-fs-12);margin-top:3px}
+.meer a.kaart b{font-size:var(--oo-fs-14,14px)}
+.meer a.kaart .pijl{margin-left:auto;color:var(--muted)}
+@media (max-width:900px){.meer .kaarten{grid-template-columns:1fr}}
+@media (max-width:700px){.alle{margin-left:auto;font-size:12px;padding:5px 10px}}
+
+.kop .tt small{display:block;line-height:1.1}.kop .tt .ondr{display:block;font-size:var(--oo-fs-12);color:var(--muted);line-height:1.2;white-space:nowrap}

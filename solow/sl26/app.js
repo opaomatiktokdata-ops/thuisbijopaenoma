@@ -56,8 +56,8 @@ function storyKaart(s){
  const k=[["Bereik",r.bereik],["Netto interacties",r.inter],["Gedeeld",r.gedeeld],["Opgeslagen",r.saves],["Reacties",r.reacties]];
  const story=s?`<p class="hs">Story van ${dat(s.datum)}, <b>${nf.format(s.views)}</b> weergaven${s.bereik!=null?`, bereik ${nf.format(s.bereik)}`:""}${s.reacties!=null?`, ${nf.format(s.reacties)} reacties`:""}${s.gedeeld!=null?`, ${nf.format(s.gedeeld)} gedeeld`:""}${s.sticker!=null?`, ${nf.format(s.sticker)} stickertikken`:""}.</p>`:"";
  $("#pakjesavond").innerHTML=`<div class="hv"><video src="${c.video}" poster="${c.poster}" controls playsinline preload="none"></video></div>
- <div class="hr"><small class="hk">Uitgelicht · ${esc(c.naam)}</small><h2>${esc(r.naam)}</h2>
- <p class="hsub">${esc(c.thema)} · ${esc(r.sub)} · live ${dat(r.datum)} · ${mmss(r.duur)} min</p>
+ <div class="hr"><small class="hk">Uitgelicht · SoLow x Grow Up</small><h2>${esc(c.naam.replace(/^SoLow /,""))}</h2>
+ <p class="hsub"><b>${esc(r.naam)}</b> · ${esc(c.thema)} · ${esc(r.sub)} · live ${dat(r.datum)} · ${mmss(r.duur)} min</p>
  <div class="hw"><div><span>Weergaven</span><b>${num(r.views)}</b></div>${pct!=null?`<div class="hkpi" title="Weergaven gedeeld door de KPI van ${nf.format(c.kpi)}, een rekensom"><b>${pct}%</b><span>weergaven gedeeld door de KPI van ${nf.format(c.kpi)}</span></div>`:""}</div>
  <div class="hg">${k.map(([n,v])=>`<div><span>${n}</span><b>${num(v)}</b></div>`).join("")}${r.kijktijd?`<div><span>Gemiddelde kijktijd</span><b>${esc(r.kijktijd)}</b></div>`:""}</div>
  ${r.ret?`<div class="rt hc"><div class="rt-k"><span>Kijkers die blijven kijken</span><em>na 3 s <b>${Math.round(at(r.ret,3))}%</b></em><em>na 30 s <b>${Math.round(at(r.ret,30))}%</b></em><em>na 1 min <b>${Math.round(at(r.ret,60))}%</b></em></div>${curve(r.ret,r.duur,"hero")}<div class="rt-x"><span>0:00</span><span>${mmss(r.duur)}</span></div></div>`:""}
