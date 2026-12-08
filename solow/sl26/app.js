@@ -49,7 +49,23 @@ function storyKaart(s){
  const extra=[["Bereik",s.bereik],["Reacties",s.reacties],["Gedeeld",s.gedeeld],["Stickertikken",s.sticker]].filter(x=>x[1]!=null);
  return `<article class="sk2"><span class="bdg">Story</span><h3>${esc(s.naam)}</h3><small>${dat(s.datum)}</small><div class="sv"><span>Weergaven</span><b>${nf.format(s.views)}</b></div>${extra.length?`<div class="sx">${extra.map(([k,v])=>`<div><span>${k}</span><b>${nf.format(v)}</b></div>`).join("")}</div>`:""}</article>`}
 
-$("#campagnes").innerHTML=C.map(c=>{
+/* ---------- uitgelicht: Sinterklaas/Kerst ---------- */
+(function(){
+ const c=C.find(x=>x.id==="sinterklaas");if(!c)return;const r=c.reels[0],s=c.stories[0];
+ const pct=c.kpi&&r.views!=null?Math.round(r.views/c.kpi*100):null;
+ const k=[["Bereik",r.bereik],["Netto interacties",r.inter],["Gedeeld",r.gedeeld],["Opgeslagen",r.saves],["Reacties",r.reacties]];
+ const story=s?`<p class="hs">Story van ${dat(s.datum)}, <b>${nf.format(s.views)}</b> weergaven${s.bereik!=null?`, bereik ${nf.format(s.bereik)}`:""}${s.reacties!=null?`, ${nf.format(s.reacties)} reacties`:""}${s.gedeeld!=null?`, ${nf.format(s.gedeeld)} gedeeld`:""}${s.sticker!=null?`, ${nf.format(s.sticker)} stickertikken`:""}.</p>`:"";
+ $("#pakjesavond").innerHTML=`<div class="hv"><video src="${c.video}" poster="${c.poster}" controls playsinline preload="none"></video></div>
+ <div class="hr"><small class="hk">Uitgelicht · ${esc(c.naam)}</small><h2>${esc(r.naam)}</h2>
+ <p class="hsub">${esc(c.thema)} · ${esc(r.sub)} · live ${dat(r.datum)} · ${mmss(r.duur)} min</p>
+ <div class="hw"><div><span>Weergaven</span><b>${num(r.views)}</b></div>${pct!=null?`<div class="hkpi" title="Weergaven gedeeld door de KPI van ${nf.format(c.kpi)}, een rekensom"><b>${pct}%</b><span>weergaven gedeeld door de KPI van ${nf.format(c.kpi)}</span></div>`:""}</div>
+ <div class="hg">${k.map(([n,v])=>`<div><span>${n}</span><b>${num(v)}</b></div>`).join("")}${r.kijktijd?`<div><span>Gemiddelde kijktijd</span><b>${esc(r.kijktijd)}</b></div>`:""}</div>
+ ${r.ret?`<div class="rt hc"><div class="rt-k"><span>Kijkers die blijven kijken</span><em>na 3 s <b>${Math.round(at(r.ret,3))}%</b></em><em>na 30 s <b>${Math.round(at(r.ret,30))}%</b></em><em>na 1 min <b>${Math.round(at(r.ret,60))}%</b></em></div>${curve(r.ret,r.duur,"hero")}<div class="rt-x"><span>0:00</span><span>${mmss(r.duur)}</span></div></div>`:""}
+ ${story}
+ <a class="knop" href="${r.detail}">Bekijk de volledige terugblik${pijl}</a></div>`;
+})();
+
+$("#campagnes").innerHTML=C.filter(c=>c.id!=="sinterklaas").map(c=>{
  const rs=c.reels,ss=c.stories,datums=[...rs.map(r=>r.datum),...ss.map(s=>s.datum)].sort();
  const per=datums[0]===datums[datums.length-1]?dat(datums[0]):`${dat(datums[0])} tot ${dat(datums[datums.length-1])}`;
  const tel=[["Weergaven",rv(rs,"views")+sv(ss)],["Bereik",rv(rs,"bereik")],...(zonder(rs)?[]:[["Netto interacties",rv(rs,"inter")]]),["Gedeeld",rv(rs,"gedeeld")],["Opgeslagen",rv(rs,"saves")],["Reacties",rv(rs,"reacties")]];
