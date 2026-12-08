@@ -43,13 +43,14 @@ main{position:fixed;inset:0;display:grid;place-items:center}
 .klok{display:grid;justify-items:center}
 .tijd{position:relative}
 .laag{position:absolute}
-.laag>*{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 1s ease,filter 4s ease}
+.laag>*{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity var(--fd,1s) ease,filter 4s ease}
+.laag.snap>*{transition:none!important}
 .laag .glas{-webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.6);backdrop-filter:var(--lens,blur(7px) saturate(1.9) brightness(1.6));
   background:linear-gradient(180deg,color-mix(in srgb,var(--m1) 26%,transparent),color-mix(in srgb,var(--m3) 36%,transparent) 44%,color-mix(in srgb,var(--m2) 26%,transparent) 52%,color-mix(in srgb,var(--m3) 40%,transparent) 100%)}
 body.paused .laag .onder{opacity:.5}
 body.paused .laag .glas{opacity:.46}
 body.paused .laag .glans{opacity:.4}
-body .laag.weg>*{opacity:0}
+.laag.weg>*{opacity:0!important}
 body.uurslag .laag .glans{filter:brightness(1.6) drop-shadow(0 0 1.2vw rgba(241,208,138,.45))}
 
 .status{display:flex;align-items:center;gap:1.5em;height:1em;margin-top:6vh;
@@ -70,24 +71,24 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
 
 <svg id="defs" aria-hidden="true"><defs>
   <!-- contact shadow around the glass (outside the shape only) -->
-  <filter id="sch" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+  <filter id="sch" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3.8"/><feOffset dy="3" result="s"/>
     <feComponentTransfer in="s"><feFuncA type="linear" slope=".6"/></feComponentTransfer>
     <feComposite operator="out" in2="SourceAlpha"/>
   </filter>
   <!-- convex volume: soft inner shade on the far side, warm reflected light on the lower rim -->
-  <filter id="binnen" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+  <filter id="binnen" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
     <feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dx="-2" dy="-2.6" result="o"/>
     <feComposite in="SourceAlpha" in2="o" operator="out"/>
     <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
   </filter>
-  <filter id="spec" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190" color-interpolation-filters="sRGB">
+  <filter id="spec" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
     <feGaussianBlur in="SourceAlpha" stdDeviation="3.7" result="bol"/>
     <feSpecularLighting in="bol" surfaceScale="11" specularConstant=".7" specularExponent="12" style="lighting-color:var(--m0)"><feDistantLight azimuth="55" elevation="38"/></feSpecularLighting>
     <feGaussianBlur stdDeviation=".9"/>
     <feComposite in2="SourceAlpha" operator="in"/>
   </filter>
-  <filter id="zacht" filterUnits="userSpaceOnUse" x="-40" y="-40" width="700" height="190"><feGaussianBlur stdDeviation="1.05"/></filter>
+  <filter id="zacht" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190"><feGaussianBlur stdDeviation="1.05"/></filter>
   <linearGradient id="rand" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="100">
     <stop offset="0" style="stop-color:var(--m0)" stop-opacity=".72"/><stop offset=".45" style="stop-color:var(--m2)" stop-opacity=".13"/><stop offset="1" style="stop-color:var(--m1)" stop-opacity=".47"/>
   </linearGradient>
@@ -143,12 +144,12 @@ const sm=(Q,r=.9)=>{const n=Q.length,o=[];for(let i=0;i<n;i++){const v=Q[i],a=Q[
   for(let j=0;j<=8;j++){const t=j/8,m=1-t;o.push([m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0],m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]])}}return o};
 const sk=([x,y])=>[x+(50-y)*TAN,y]; // TAN=0: upright
 function layout(hs,ms){
-  const lit=[],glim=[];let x=0;
-  const put=(str,smal)=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch],nauw=ch==="1",o=x+(nauw?-45:0); // a 1 gets a narrow slot so it sits tight against both neighbours (the clock re-centres within the minute crossfade)
+  const slots=[];let x=0;
+  const put=str=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch],nauw=ch==="1",o=x+(nauw?-45:0),S={ch,o,lit:[],glim:[]}; // a 1 gets a narrow slot so it sits tight against both neighbours
     for(const k in SEG){if(!M.includes(k))continue;
-    lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+o,py])));glim.push(hl(k,M).map(([px,py])=>sk([px+o,py])))}x+=nauw?15:60});
-  put(hs,true);x+=14;lit.push(sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk));glim.push(hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk));x+=12+14;put(ms);
-  return {lit,glim,W:x};
+    S.lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+o,py])));S.glim.push(hl(k,M).map(([px,py])=>sk([px+o,py])))}slots.push(S);x+=nauw?15:60});
+  put(hs);x+=14;slots.push({ch:":",o:x,lit:[sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk)],glim:[hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk)]});x+=12+14;put(ms);
+  return {slots,lit:slots.flatMap(S=>S.lit),glim:slots.flatMap(S=>S.glim),W:x};
 }
 const pts=s=>s.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
 const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -196,27 +197,113 @@ function makeLayer(g,u){
   const w=Math.round((g.W+2*P)*u),h=Math.round((100+2*P)*u),kx=w/(g.W+2*P),ky=h/(100+2*P);
   const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-P*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
   const vb=`${-P} ${-P} ${g.W+2*P} ${100+2*P}`,poly=(arr,a)=>arr.map(s=>`<polygon points="${pts(s)}" ${a||""}/>`).join("");
-  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"});
-  onder.innerHTML=`<g filter="url(#sch)">${poly(g.lit)}</g>`;
-  const glas=document.createElement("div");glas.className="glas";
-  const clip="path('"+g.lit.map(s=>"M"+s.map(([x,y])=>((x+P)*kx).toFixed(2)+" "+((y+P)*ky).toFixed(2)).join("L")+"Z").join("")+"')";
-  glas.style.clipPath=clip;glas.style.webkitClipPath=clip;
+  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"}),glas=document.createElement("div"),glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
+  glas.className="glas";
   if(LENS){L.dataset.f=lensFilter(g,w,h,u);glas.style.setProperty("--lens",`url(#${L.dataset.f})`)}
-  const glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
-  glans.innerHTML=`<g filter="url(#binnen)">${poly(g.lit)}</g><g filter="url(#spec)">${poly(g.lit)}</g><g fill="#fff" fill-opacity=".72" filter="url(#zacht)">${poly(g.glim)}</g><g fill="url(#metaal)" style="mix-blend-mode:overlay" opacity=".85">${poly(g.lit)}</g><g fill="url(#lijf)" stroke="url(#rand)" stroke-width=".5" stroke-linejoin="miter">${poly(g.lit)}</g>`;
-  L.append(onder,glas,glans);return L;
+  // paint(keep): draw only the slots in keep (the lens map always holds all of them, so a subset looks identical)
+  L._paint=keep=>{const sel=keep?g.slots.filter((S,i)=>keep.has(i)):g.slots,lit=sel.flatMap(S=>S.lit),glim=sel.flatMap(S=>S.glim);
+    onder.innerHTML=`<g filter="url(#sch)">${poly(lit)}</g>`;
+    const clip=lit.length?"path('"+lit.map(s=>"M"+s.map(([x,y])=>((x+P)*kx).toFixed(2)+" "+((y+P)*ky).toFixed(2)).join("L")+"Z").join("")+"')":"path('M0 0Z')";
+    glas.style.clipPath=clip;glas.style.webkitClipPath=clip;
+    glans.innerHTML=`<g filter="url(#binnen)">${poly(lit)}</g><g filter="url(#spec)">${poly(lit)}</g><g fill="#fff" fill-opacity=".72" filter="url(#zacht)">${poly(glim)}</g><g fill="url(#metaal)" style="mix-blend-mode:overlay" opacity=".85">${poly(lit)}</g><g fill="url(#lijf)" stroke="url(#rand)" stroke-width=".5" stroke-linejoin="miter">${poly(lit)}</g>`};
+  L._paint();L.append(onder,glas,glans);return L;
 }
 const drop=L=>{if(L.dataset.f){const f=document.getElementById(L.dataset.f);if(f)f.remove()}L.remove()};
-let shown=null;
+let shown=null,shownG=null,shownU=0;
 function show(hs,ms,instant){
-  const g=layout(hs,ms),t=$("tijd");
+  if(morph){stopMorph();instant=true}
+  const g=layout(hs,ms),t=$("tijd"),pg=shownG,pu=shownU;
   let u=Math.min(innerHeight*.40,innerWidth*.22)/100*zoomF();if(g.W*u>innerWidth*.97)u=innerWidth*.97/g.W;
+  const old=[...t.querySelectorAll(".laag")];shown=[hs,ms];shownG=g;shownU=u;
+  // a changed digit melts into a soft blob and reflows into the new one (barbapapa)
+  if(!instant&&old.length===1&&pg&&pg.slots.length===g.slots.length&&pu===u&&!matchMedia("(prefers-reduced-motion: reduce)").matches)return morphTo(old[0],pg,g,u);
   t.style.width=g.W*u+"px";t.style.height=100*u+"px";
-  const L=makeLayer(g,u),old=[...t.querySelectorAll(".laag")];shown=[hs,ms];
+  const L=makeLayer(g,u);
   if(instant||!old.length){old.forEach(drop);t.prepend(L);return}
   // new minute: the new glass fades in over the old one (soft, never a hard jump); wait until the lens map is decoded
   L.classList.add("weg");t.prepend(L);
   setTimeout(()=>{L.classList.remove("weg");old.forEach(o=>{o.classList.add("weg");setTimeout(()=>drop(o),1300)})},450);
+}
+
+// ---- barbapapa morph ----
+// Changed digits are drawn as a signed distance field: every segment is a polygon SDF, the segments of one digit are
+// joined with a smooth union whose radius swells mid-transition, so the digit goes soft and bubbly, segments retract
+// into / sprout out of their neighbours, then it sharpens back into the crisp glass digit. Contour = marching squares.
+const JOINT={a:[[5,5],[55,5]],b:[[55,5],[55,50]],c:[[55,50],[55,95]],d:[[5,95],[55,95]],e:[[5,50],[5,95]],f:[[5,5],[5,50]],g:[[5,50],[55,50]]};
+const anchor=(k,...sets)=>{for(const set of sets){const e=JOINT[k].find(p=>[...set].some(q=>q!==k&&JOINT[q].some(r=>r[0]===p[0]&&r[1]===p[1])));if(e)return e}
+  const [a,b]=JOINT[k];return [(a[0]+b[0])/2,(a[1]+b[1])/2]};
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,win=(p,a,b)=>ease(Math.min(1,Math.max(0,(p-a)/(b-a))));
+function sdPoly(V,x,y){let d=(x-V[0][0])**2+(y-V[0][1])**2,s=1;
+  for(let i=0,j=V.length-1;i<V.length;j=i,i++){const ex=V[j][0]-V[i][0],ey=V[j][1]-V[i][1],wx=x-V[i][0],wy=y-V[i][1],ee=ex*ex+ey*ey;
+    const h=ee?Math.max(0,Math.min(1,(wx*ex+wy*ey)/ee)):0,bx=wx-ex*h,by=wy-ey*h;d=Math.min(d,bx*bx+by*by);
+    const c1=y>=V[i][1],c2=y<V[j][1],c3=ex*wy>ey*wx;if((c1&&c2&&c3)||(!c1&&!c2&&!c3))s=-s}
+  return s*Math.sqrt(d)}
+function slotShapes(a,b,p,dx){ // [[polygon, extra offset]] for one slot at progress p
+  const e=ease(p),o=a.o+dx+(b.o-a.o-dx)*e,mv=V=>V.map(([x,y])=>[x+o,y]);
+  if(b.ch===":")return [[mv(dot(1,26)),0],[mv(dot(1,64)),0]];
+  const Mo=MAP[+a.ch],Mn=MAP[+b.ch],both=new Set([...Mo].filter(c=>Mn.includes(c))),out=[];
+  for(const k in SEG){const io=Mo.includes(k),inn=Mn.includes(k);if(!io&&!inn)continue;
+    if(io&&inn){const A=seg(k,Mo),B=seg(k,Mn);out.push([mv(A.map((q,i)=>[q[0]+(B[i][0]-q[0])*e,q[1]+(B[i][1]-q[1])*e])),0]);continue}
+    const g=inn?win(p,.2,.88):1-win(p,.04,.62),an=inn?anchor(k,both,new Set(Mo)):anchor(k,both,new Set(Mn)),V=seg(k,inn?Mn:Mo);
+    out.push([mv(V.map(q=>[an[0]+(q[0]-an[0])*g,an[1]+(q[1]-an[1])*g])),(1-g)*7])}
+  return out}
+function field(groups,box,k,inf,wob,tm){
+  const {x0,y0,nx,ny}=box,M=k+inf+5,F=new Float32Array(nx*ny).fill(M),S=new Float32Array(nx*ny).fill(M);
+  for(const grp of groups){let gi0=nx,gi1=0,gj0=ny,gj1=0;
+    for(const [V,off] of grp){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const [x,y] of V){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}
+      const i0=Math.max(0,Math.floor(a-M-x0)),i1=Math.min(nx-1,Math.ceil(b+M-x0)),j0=Math.max(0,Math.floor(c-M-y0)),j1=Math.min(ny-1,Math.ceil(d+M-y0));
+      gi0=Math.min(gi0,i0);gi1=Math.max(gi1,i1);gj0=Math.min(gj0,j0);gj1=Math.max(gj1,j1);
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*nx+i,dv=sdPoly(V,x0+i,y0+j)+off,f=S[q],h=Math.max(k-Math.abs(f-dv),0)/k;S[q]=Math.min(f,dv)-h*h*k/4}}
+    for(let j=gj0;j<=gj1;j++)for(let i=gi0;i<=gi1;i++){const q=j*nx+i;if(S[q]<F[q])F[q]=S[q];S[q]=M}} // slots never fuse with each other
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i;if(F[q]<M-.01){const x=x0+i,y=y0+j;F[q]-=inf+wob*Math.sin(x*.17+tm*5.3)*Math.cos(y*.12-tm*4.1)}}
+  return F}
+function contours(F,box){const {x0,y0,nx,ny}=box,pt=new Map(),nb=new Map();
+  const link=(a,b)=>{(nb.get(a)||nb.set(a,[]).get(a)).push(b);(nb.get(b)||nb.set(b,[]).get(b)).push(a)};
+  const H=(i,j)=>{const key=(j*nx+i)*2;if(!pt.has(key)){const a=F[j*nx+i],t=a/(a-F[j*nx+i+1]);pt.set(key,[x0+i+t,y0+j])}return key};
+  const Vt=(i,j)=>{const key=(j*nx+i)*2+1;if(!pt.has(key)){const a=F[j*nx+i],t=a/(a-F[(j+1)*nx+i]);pt.set(key,[x0+i,y0+j+t])}return key};
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const a=F[j*nx+i],b=F[j*nx+i+1],c=F[(j+1)*nx+i+1],d=F[(j+1)*nx+i],m=(a<0)|(b<0)<<1|(c<0)<<2|(d<0)<<3;if(!m||m===15)continue;
+    const T=()=>H(i,j),R=()=>Vt(i+1,j),B=()=>H(i,j+1),L=()=>Vt(i,j);
+    switch(m){case 1:case 14:link(L(),T());break;case 2:case 13:link(T(),R());break;case 3:case 12:link(L(),R());break;
+      case 4:case 11:link(R(),B());break;case 6:case 9:link(T(),B());break;case 7:case 8:link(L(),B());break;
+      default:if((m===5)===((a+b+c+d)/4<0)){link(L(),B());link(T(),R())}else{link(L(),T());link(R(),B())}}}
+  const seen=new Set(),loops=[];
+  for(const s0 of nb.keys()){if(seen.has(s0))continue;const loop=[];let prev=-1,cur=s0;
+    while(cur!==undefined&&!seen.has(cur)){seen.add(cur);loop.push(pt.get(cur));const n=nb.get(cur),nx2=n[0]!==prev?n[0]:n[1];prev=cur;cur=nx2}
+    if(loop.length>2)loops.push(loop)}
+  return loops}
+function liveLayer(W,u){const PL=70,w=(W+2*PL)*u,h=(100+2*P)*u,vb=`${-PL} ${-P} ${W+2*PL} ${100+2*P}`;
+  const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-PL*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
+  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"}),glas=document.createElement("div"),glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
+  glas.className="glas";onder.innerHTML=`<path filter="url(#sch)" fill-rule="evenodd"/>`;
+  glans.innerHTML=`<path filter="url(#binnen)" fill-rule="evenodd"/><path filter="url(#spec)" fill-rule="evenodd"/><path fill="url(#metaal)" fill-rule="evenodd" style="mix-blend-mode:overlay" opacity=".85"/><path fill="url(#lijf)" fill-rule="evenodd" stroke="url(#rand)" stroke-width=".5"/>`;
+  const paths=[...onder.children,...glans.children];L.append(onder,glas,glans);
+  L._box={x0:-PL,y0:-P,nx:W+2*PL+1|0,ny:100+2*P+1};
+  L._set=loops=>{const d=loops.map(l=>"M"+l.map(p=>p[0].toFixed(2)+" "+p[1].toFixed(2)).join("L")+"Z").join("")||"M0 0Z";paths.forEach(e=>e.setAttribute("d",d));
+    const c=`path(evenodd,'${loops.map(l=>"M"+l.map(p=>((p[0]+PL)*u).toFixed(1)+" "+((p[1]+P)*u).toFixed(1)).join("L")+"Z").join("")||"M0 0Z"}')`;glas.style.clipPath=c;glas.style.webkitClipPath=c};
+  return L}
+let morph=null;
+function stopMorph(){if(!morph)return;cancelAnimationFrame(morph.raf);morph.to.forEach(clearTimeout);morph=null}
+const snapIn=(L,on)=>{L.classList.add("snap");L.classList.toggle("weg",!on);L.offsetWidth;L.classList.remove("snap")};
+const fade=(L,on,s)=>{L.style.setProperty("--fd",s+"s");L.classList.toggle("weg",!on)};
+function morphTo(old,ga,gb,u){
+  const t=$("tijd"),dx=(gb.W-ga.W)/2,moving=new Set(),stay=new Set();
+  gb.slots.forEach((b,i)=>{const a=ga.slots[i];(a.ch!==b.ch||Math.abs(a.o+dx-b.o)>.01?moving:stay).add(i)});
+  const N=makeLayer(gb,u),N2=makeLayer(gb,u),V=liveLayer(gb.W,u);N2._paint(moving);
+  [N,N2,V].forEach(L=>{snapIn(L,false);t.prepend(L)});
+  const DUR=2300,m=morph={raf:0,to:[]};
+  const done=()=>{if(morph!==m)return;snapIn(N,true);N._paint();[old,N2,V].forEach(drop);morph=null};
+  m.to.push(setTimeout(()=>{ // lens maps decoded: swap the still digits to the new glass, start melting the changed ones
+    t.style.width=gb.W*u+"px";old.style.left=(-P+dx)*u+"px";
+    N._paint(stay);snapIn(N,true);old._paint(moving);fade(old,false,.5);
+    const t0=performance.now();let swapped=false;
+    const step=now=>{if(morph!==m)return;const tt=Math.min(1,(now-t0)/DUR),p=Math.min(1,tt/.78),bump=Math.sin(Math.PI*p);
+      const groups=[...moving].map(i=>slotShapes(ga.slots[i],gb.slots[i],p,dx));
+      V._set(contours(field(groups,V._box,.4+7*bump,2.6*bump,1.1*bump,(now-t0)/1000),V._box));
+      if(V.classList.contains("weg")&&!swapped)fade(V,true,.45);
+      if(tt>=.8&&!swapped){swapped=true;fade(N2,true,.5);fade(V,false,.5)}
+      if(tt<1)m.raf=requestAnimationFrame(step);else m.to.push(setTimeout(done,600))};
+    m.raf=requestAnimationFrame(step)},450));
 }
 // zoom only scales the digits: browser zoom (Cmd +/-, zoom menu) is undone for everything else,
 // a trackpad pinch (ctrl+wheel) becomes our own digit zoom. Both are remembered.
