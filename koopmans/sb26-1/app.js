@@ -31,7 +31,7 @@ const X=t=>M.l+(W-M.l-M.r)*t/dur,Y=p=>M.t+(H-M.t-M.b)*(1-p/YMAX);
 const heeftRet=()=>D.kanalen&&D.kanalen.length>0;
 
 function bouwOpbouw(){
- const dl=$("#delen");dl.style.gridTemplateColumns=`repeat(${D.segments.length},minmax(0,1fr))`;
+ const dl=$("#delen");if(D.segments.length!==6)dl.style.gridTemplateColumns=`repeat(${D.segments.length},minmax(0,1fr))`;
  dl.innerHTML=D.segments.map((s,i)=>`<button class="deel" type="button" data-i="${i}" style="--c:${s.c}" title="${esc(s.summary)}"><span class="kopr"><span class="nr">${s.n}</span><time>${mmss(s.start)} tot ${mmss(s.end)}</time></span><b>${esc(s.title)}</b><p>${esc(s.kort||s.summary)}</p><i class="vg"></i></button>`).join("");
  deelEl=$$(".deel",dl);
  deelEl.forEach(b=>b.onclick=()=>{seek(D.segments[+b.dataset.i].start);speel();b.blur()});
