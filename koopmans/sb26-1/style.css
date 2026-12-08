@@ -336,4 +336,4 @@ body{font-variant-numeric:tabular-nums}
 @media (max-width:700px){.alle{margin-left:auto;font-size:12px;padding:5px 10px}}
 
 .kop .tt small{display:block;line-height:1.1}.kop .tt .ondr{display:block;font-size:var(--oo-fs-12);color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
-@media(max-width:640px){.kop .alle{display:none}}
+html{overflow-x:clip}@media(max-width:640px){.kop .alle{display:none}}
