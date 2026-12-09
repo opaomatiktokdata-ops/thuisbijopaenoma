@@ -153,7 +153,7 @@ function tel(el,doel,ms=1100){if(reduce||STIL){el.textContent=nf.format(doel);re
 const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926","#6ea8ff","#9085e9"];
 const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
 function bouwKpis(){
- $("#kpis").innerHTML=D.kpis.map((k,i)=>{const c=KC[i%KC.length];
+ $("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
   const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
   const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
   let onder="";
@@ -163,7 +163,7 @@ function bouwKpis(){
  const p=$("#cijfers");if(p.classList.contains("in"))toon(p)}
 
 const f=x=>x==null?'<span class="geen">–</span>':(typeof x==="number"?nf.format(x):esc(x));
-const KOL=[["views","Weergaven"],["bereik","Bereik"],["inter","Netto interacties"],["likes","Likes"],["reacties","Reacties"],["gedeeld","Gedeeld"],["saves","Opgeslagen"],["volgers","Nieuwe volgers"],["klikken","Linkklikken"],["sticker","Stickertikken"]];
+const KOL=[["views","Weergaven"],["inter","Netto interacties"],["likes","Likes"],["reacties","Reacties"],["gedeeld","Gedeeld"],["saves","Opgeslagen"],["volgers","Nieuwe volgers"],["klikken","Linkklikken"],["sticker","Stickertikken"]];
 function bouwTabel(){
  const rij=V.flatMap(x=>x.tabel.map(r=>({...r,vid:x.id}))).concat((BDA.stories||[]).map(r=>({...r,story:1})));
  const kol=KOL.filter(([k])=>rij.some(r=>r[k]!=null));

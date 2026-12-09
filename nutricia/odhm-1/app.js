@@ -133,7 +133,7 @@ function spark(a,c,n){const mx=Math.max(...a),mn=Math.min(...a),w=200,h=28;const
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const KC=["#3987e5","#9085e9","#35c28d","#e8a838","#d95926","#6ea8ff","#6ea8ff","#ff7ab8"];
 const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
-$("#kpis").innerHTML=D.kpis.map((k,i)=>{const c=KC[i%KC.length];
+$("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
  const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
  const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
  let onder="";
@@ -144,11 +144,10 @@ $("#kpis").innerHTML=D.kpis.map((k,i)=>{const c=KC[i%KC.length];
 
 const T=D.tabel,cols=[["Weergaven","views"],["Likes","likes"],["Reacties","comments"],["Gedeeld","shares"],["Opgeslagen","saves"]];
 const f=x=>x==null?'<span class="geen">geen data</span>':nf.format(x);
-$("#tab").innerHTML=`<thead><tr><th>Kanaal</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Gem. kijktijd</th><th>% bekeken</th></tr></thead><tbody>`+D.kanalen.map(k=>{const r=T[k.id];
+$("#tab").innerHTML=`<thead><tr><th>Kanaal</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Gem. kijktijd</th></tr></thead><tbody>`+D.kanalen.map(k=>{const r=T[k.id];
  const lk=f(r.likes)+(r.likes_extra?`<small class="tsub">${esc(r.likes_extra)}</small>`:"");
- const bk=r.bekeken?esc(r.bekeken)+(r.bekeken_sub?`<small class="tsub">${esc(r.bekeken_sub)}</small>`:""):'<span class="geen">–</span>';
- return `<tr style="--c:${k.kleur}"><td><i></i>${k.naam}</td><td>${f(r.views)}</td><td>${lk}</td><td>${f(r.comments)}</td><td>${f(r.shares)}</td><td>${f(r.saves)}</td><td>${Math.round(r.avg)} sec</td><td>${bk}</td></tr>`}).join("")+"</tbody>";
-$("#noot").textContent="% bekeken zoals het kanaal het zelf meet; Facebook en Instagram geven alleen de gemiddelde kijktijd. YouTube deelt geen aantal opgeslagen.";
+ return `<tr style="--c:${k.kleur}"><td><i></i>${k.naam}</td><td>${f(r.views)}</td><td>${lk}</td><td>${f(r.comments)}</td><td>${f(r.shares)}</td><td>${f(r.saves)}</td><td>${Math.round(r.avg)} sec</td></tr>`}).join("")+"</tbody>";
+$("#noot").textContent="Cijfers zoals het kanaal ze zelf meet. YouTube deelt geen aantal opgeslagen.";
 
 /* ---------- wie keek er ---------- */
 const PAL=["#3987e5","#d95926","#9085e9","#35c28d","#e8a838","#6ea8ff","#ff7ab8"],GEN=["#9085e9","#3987e5","#e8a838"],AGE=["#6ea8ff","#3987e5","#35c28d","#e8a838","#d95926","#9085e9","#ff7ab8"];
@@ -232,7 +231,7 @@ function vulDoel(){
   const lf=LRIJ.map(r=>{const x=perRij[r];if(!x)return `<li class="leeg"></li>`;return `<li class="${OUD.test(x[0])?"oud":""}"><span class="n">${esc(x[0])}</span><i style="--w:${(x[1]/lmax*100).toFixed(1)}%"></i><b>${nf1.format(x[1])}%</b></li>`}).join("");
   return `<div class="kol" style="--c:${k.kleur}"><div class="kh"><b><i></i>${k.naam}</b></div><div class="gkop"><b>${Math.round(vr[1])}%</b> vrouw</div><div class="gsplit">${split}</div><div class="gleg">${gl}</div><div class="lijn"></div><ul class="lft">${lf}</ul></div>`}).join("")}
 vulDoel();
-$("#dnoot").textContent="Elk kanaal meet op een eigen manier (Facebook weergaven van 3 seconden, Instagram bereik, TikTok kijkers, YouTube weergaven). TikTok rapporteert 55+ als een groep.";
+$("#dnoot").textContent="Elk kanaal meet op een eigen manier (Facebook weergaven van 3 seconden, TikTok kijkers, YouTube weergaven). TikTok rapporteert 55+ als een groep.";
 
 /* ---------- wat kijkers zeggen ---------- */
 const TH=D.themas;

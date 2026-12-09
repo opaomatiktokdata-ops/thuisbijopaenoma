@@ -50,7 +50,7 @@ function reelKaart(r){
  return `<article class="rk"><img class="th" src="${r.thumb}" alt="" loading="lazy"><div class="rb"><header><small>${dat(r.datum)} · ${mmss(r.duur)} min</small><h3>${esc(r.naam)}</h3><p>${esc(r.sub)}</p></header>
  <div class="st">${st.map(([k2,v],i)=>`<div class="${i===0?"w":""}"><span>${k2}</span><b>${num(v)}</b></div>`).join("")}</div>${bar(k)}${leg(k)}${stand}${ret}${knop}</div></article>`}
 function storyKaart(s){
- const extra=[["Bereik",s.bereik],["Reacties",s.reacties],["Gedeeld",s.gedeeld],["Stickertikken",s.sticker]].filter(x=>x[1]!=null);
+ const extra=[["Reacties",s.reacties],["Gedeeld",s.gedeeld],["Stickertikken",s.sticker]].filter(x=>x[1]!=null);
  return `<article class="sk2"><span class="bdg">Story</span><h3>${esc(s.naam)}</h3><small>${dat(s.datum)}</small><div class="sv"><span>Weergaven</span><b>${nf.format(s.views)}</b></div>${extra.length?`<div class="sx">${extra.map(([k,v])=>`<div><span>${k}</span><b>${nf.format(v)}</b></div>`).join("")}</div>`:""}</article>`}
 
 /* ---------- uitgelicht: de nieuwste video ---------- */

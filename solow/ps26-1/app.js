@@ -133,7 +133,7 @@ function spark(a,c,n){const mx=Math.max(...a),mn=Math.min(...a),w=200,h=28;const
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926","#6ea8ff","#9085e9"];
 const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
-$("#kpis").innerHTML=D.kpis.map((k,i)=>{const c=KC[i%KC.length];
+$("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
  const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
  const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
  let onder="";
@@ -143,7 +143,7 @@ $("#kpis").innerHTML=D.kpis.map((k,i)=>{const c=KC[i%KC.length];
  return `<div class="kpi${k.groot?" groot":""}" style="--gl:${rgba(c,.26)}"><span>${esc(k.k)}</span>${kop}${sub}${onder}</div>`}).join("");
 
 const f=x=>x==null?'<span class="geen">–</span>':(typeof x==="number"?nf.format(x):esc(x));
-$("#tab").innerHTML=`<thead><tr><th>Onderdeel</th><th>Weergaven</th><th>Bereik</th><th>Netto interacties</th><th>Reacties</th><th>Gedeeld</th><th>Opgeslagen</th><th>Stickertikken</th></tr></thead><tbody>`+D.tabel.map(r=>`<tr style="--c:${KN.instagram.kleur}"><td><i></i>${esc(r.naam)}</td><td>${f(r.views)}</td><td>${f(r.bereik)}</td><td>${f(r.inter)}</td><td>${f(r.reacties)}</td><td>${f(r.gedeeld)}</td><td>${f(r.saves)}</td><td>${f(r.sticker)}</td></tr>`).join("")+"</tbody>";
+$("#tab").innerHTML=`<thead><tr><th>Onderdeel</th><th>Weergaven</th><th>Netto interacties</th><th>Reacties</th><th>Gedeeld</th><th>Opgeslagen</th><th>Stickertikken</th></tr></thead><tbody>`+D.tabel.map(r=>`<tr style="--c:${KN.instagram.kleur}"><td><i></i>${esc(r.naam)}</td><td>${f(r.views)}</td><td>${f(r.inter)}</td><td>${f(r.reacties)}</td><td>${f(r.gedeeld)}</td><td>${f(r.saves)}</td><td>${f(r.sticker)}</td></tr>`).join("")+"</tbody>";
 $("#noot").textContent="Alleen Instagram. De Story van 25 november geeft geen netto interacties, geen opgeslagen en geen kijktijd. Bij de Story zijn reacties de antwoorden op de Story. De gemiddelde kijktijd van de Reel is 45 sec.";
 
 /* ---------- wie keek er ---------- */
@@ -224,7 +224,7 @@ function vulDoel(){
  const vgl=d.volgers.map((s,i)=>`<span><i style="background:${VC[i%2]}"></i>${esc(s[0])} ${nf1.format(s[1])}%</span>`).join("");
  g.innerHTML=`<div class="kol" style="--c:${c}"><div class="kh"><b><i></i>Geslacht</b></div><div class="gkop"><b>${Math.round(vr[1])}%</b> vrouw</div><div class="gsplit">${split}</div><div class="gleg">${gl}</div></div><div class="kol" style="--c:${c}"><div class="kh"><b><i></i>Leeftijd</b></div><ul class="lft">${lf}</ul></div><div class="kol" style="--c:${c}"><div class="kh"><b><i></i>Volgers en niet-volgers</b></div><div class="gkop"><b>${Math.round(d.volgers[0][1])}%</b> niet-volgers</div><div class="gsplit">${vsp}</div><div class="gleg">${vgl}</div></div>`}
 vulDoel();
-$("#dnoot").textContent="Bereik naar geslacht en leeftijd uit Meta Business Suite (leeftijd afgelezen uit het staafdiagram en op 100% gezet). Volgers en niet-volgers is het aandeel van de weergaven volgens Instagram.";
+$("#dnoot").textContent="Geslacht en leeftijd uit Meta Business Suite (leeftijd afgelezen uit het staafdiagram en op 100% gezet). Volgers en niet-volgers is het aandeel van de weergaven volgens Instagram.";
 
 /* ---------- wat kijkers zeggen ---------- */
 const TH=D.themas;
