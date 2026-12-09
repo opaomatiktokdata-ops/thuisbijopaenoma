@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melkunie · Bolletjes Aardbei Vla · Opa &amp; Oma</title>
 <link rel="stylesheet" href="style.css?v=20261208d">
-<style>.speler .groot,.speler #bpp,.speler .vol,.speler #bf{display:none!important}.speler .naar-ig{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#fff;text-align:center;font-size:15px;z-index:3}.speler .naar-ig svg{width:76px;height:76px;padding:20px 18px 20px 22px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(14,18,27,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);fill:#fff}.speler .naar-ig b{font-weight:600;padding:6px 14px;border-radius:99px;background:rgba(14,18,27,.6)}.speler .naar-ig:hover svg{background:rgba(57,135,229,.5)}</style>
 </head>
 <body>
 <div id="aura"><i></i><i></i><i></i><i></i><i></i></div><div id="raster"></div>
@@ -27,8 +26,7 @@
   <aside class="kant">
     <div class="wissel" id="wissel"></div>
     <div class="speler pauze" id="sp">
-      <video id="v" poster="assets/poster.jpg" playsinline preload="none"></video>
-      <a class="naar-ig" href="https://www.instagram.com/reel/DfC-eW7O7Vu/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg><b>Bekijk de video op Instagram</b></a>
+      <video id="v" src="assets/video.mp4" poster="assets/poster.jpg" playsinline preload="metadata"></video>
       <button class="groot" id="bgroot" type="button" aria-label="Afspelen"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button>
       <div class="bed" id="bed">
         <div class="scr" id="scr" role="slider" aria-label="Positie in de video" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" tabindex="-1">
