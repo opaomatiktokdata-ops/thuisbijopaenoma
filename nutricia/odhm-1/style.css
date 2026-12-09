@@ -285,3 +285,6 @@ html.lade-op{overflow:hidden}
 /* 05-12 Ivar: cijfers op vaste breedte, verspringen niet tijdens afspelen */
 body{font-variant-numeric:tabular-nums}
 .kop img.merk-logo{filter:none}
+
+/* Duo open scherm en tablets liggend (Ivar 09-12): video naast de cijfers */
+@media (min-width:700px) and (max-width:1100px) and (orientation:landscape){.lay{grid-template-columns:minmax(0,1fr) auto}.kant{grid-column:2;grid-row:1;position:sticky;top:calc(var(--hdr) + 12px);display:flex;flex-direction:column;align-items:center}.inhoud{grid-row:1}.speler{height:calc(100vh - var(--hdr) - 36px)}}
