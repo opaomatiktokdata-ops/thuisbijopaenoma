@@ -157,12 +157,14 @@ const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)
 function spark(a,c,n){const mx=Math.max(...a),mn=Math.min(...a),w=200,h=28;const pts=a.map((y,i)=>[i/(a.length-1)*w,h-2-(y-mn)/(mx-mn||1)*(h-6)]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 function bouwKpis(){
+ $("#kpis").classList.toggle("v2",!!D.kpi_v2);
  $("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
   const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
   const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
   let onder="";
   if(k.delen)onder=`<div class="kdelen">${k.delen.map(([id,n])=>`<i style="flex:${n} 1 0;background:${KN[id].kleur}" title="${KN[id].naam} ${nf.format(n)}"></i>`).join("")}</div>`;
   else if(k.pct)onder=`<div class="kpct">${k.pct.map(([id,p])=>{const pl=KN[id];return `<div style="--c:${pl?pl.kleur:KN.instagram.kleur};--w:${Math.min(100,p)}%" title="${esc(pl?pl.naam:id)}"><b>${p}%</b><i></i><em>${esc(pl?KORT[id]:id)}</em></div>`}).join("")}</div>`;
+  else if(k.bar!=null)onder=`<div class="kbar" style="--c:${c};--w:${Math.min(100,k.bar)}%"><i></i></div>`;
   else if(k.spark&&D.spark&&D.spark[k.spark])onder=spark(D.spark[k.spark],c,i);
   return `<div class="kpi${k.groot?" groot":""}${k.breed?" breed":""}" style="--gl:${rgba(c,.26)}"><span>${esc(k.k)}</span>${kop}${sub}${onder}</div>`}).join("");
  $$(".kpi .klik").forEach(b=>b.onclick=()=>ladeOpen(b.dataset.l,b));
