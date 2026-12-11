@@ -72,7 +72,13 @@ html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wis
 /* een losse kaart links: daar staat het poppetje niet op, dan op de reacties eronder */
 #reacties>.sub+.uit:has(>.ut:only-child)::before{content:none}
 /* op de reacties is boven de kaarten alleen een tussenkop, dus een maatje kleiner */
-#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{height:52px}
+/* Ivar 11-12: poppetjes even groot. Hoogte per plaatje zo dat opa overal ~62px is (hartjes/bord erboven tellen niet mee) */
+#cijfers .kpis::before{height:74px}
+#totaal .kpis::before{height:64px}
+#opbouw .delen::before{height:70px}
+#kijkers .dgrid::before{height:76px}
+#vervolg .vkaarten::before{height:63px}
+#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{height:84px}
 #kijkers .dgrid::before{margin-bottom:-1px}
 #reacties:has(>.sub+.uit>.ut:only-child)>.themas+h3{margin-top:38px}
 /* ruimte rechts boven de kaarten, zodat het poppetje nooit over tekst staat */
@@ -84,7 +90,7 @@ html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wis
 html.donker :is(.kpi:not(.groot),.dgrid,.ut,.rc,.rk,.sk2){border-top-color:rgba(226,140,84,.7)}
 html.donker .deel:not(.nu){border-top-color:rgba(226,140,84,.7)}
 html.donker #reacties .rcs+.uit .ut{border-top-color:transparent}
-@media (max-width:700px){#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs::before{height:50px!important;width:80px;right:6px}.sec>h2:first-child{min-height:44px;padding-right:86px}.sk,#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:86px}}
+@media (max-width:700px){#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs::before{width:124px;right:6px;zoom:.68}.sec>h2:first-child{min-height:44px;padding-right:86px}.sk,#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:86px}}
 
 /* ================= LICHT (wit-bruin) ================= */
 :where(html:not(.donker)) body{background:var(--bg);color:var(--text)}
