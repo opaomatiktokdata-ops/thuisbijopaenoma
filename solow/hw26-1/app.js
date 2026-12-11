@@ -16,10 +16,16 @@ const v=$("#v"),sp=$("#sp");
 let D=V[0],dur=D.duur,vi=0;
 
 /* segmentkleuren: een set voor de strook, de banden in de grafiek en de scrubber */
-const SEGK=["#e8a838","#35c28d","#3987e5","#56c5ea","#9085e9","#d95926"];
+/* Kleuren komen uit /thema/thema.css (licht en donker). De waarde achter de komma is de donkere kleur,
+   voor als het thema niet is ingeladen. Wisselen van thema kleurt alles vanzelf mee. */
+const kv=(n,f)=>`var(--${n},${f})`;
+const SEGK=["#e8a838","#35c28d","#3987e5","#56c5ea","#9085e9","#d95926"].map((f,i)=>kv("seg-"+(i+1),f));
 V.forEach(x=>x.segments.forEach((s,i)=>{s.c=SEGK[i%SEGK.length];s.d=s.end-s.start}));
 const segVan=t=>{const i=D.segments.findIndex(s=>t>=s.start&&t<s.end);return i<0?D.segments.length-1:i};
-const KN={instagram:{id:"instagram",naam:"Instagram",kleur:"#ff7ab8"}};
+const KN={instagram:{id:"instagram",naam:"Instagram",kleur:kv("k-ig","#ff7ab8")}};
+/* data.js geeft per kanaal een vaste (donkere) kleur mee: die van het thema gaat voor */
+const kk=k=>(KN[k.id]||k).kleur;
+const GK={scheiding:kv("graf-scheiding","rgba(10,10,12,.9)"),nr:kv("graf-nr","#0a0a0c"),raster:kv("graf-raster","rgba(160,185,230,.12)"),raster100:kv("graf-raster-100","rgba(160,185,230,.3)"),as:kv("graf-as","#7f899d"),kop:kv("graf-kop","#fff"),rand:kv("graf-rand","#0a0a0c"),label:kv("graf-label","rgba(10,10,12,.88)")};
 const glad=pts=>{if(pts.length<3)return "M"+pts.map(p=>p.join(",")).join("L");let d="M"+pts[0][0].toFixed(1)+","+pts[0][1].toFixed(1);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+="C"+c1.map(x=>x.toFixed(1))+" "+c2.map(x=>x.toFixed(1))+" "+p2[0].toFixed(1)+","+p2[1].toFixed(1)}return d};
 function at(arr,t){if(t<=arr[0][0])return arr[0][1];for(let i=1;i<arr.length;i++){if(t<=arr[i][0]){const a=arr[i-1],b=arr[i],f=(t-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*f}}return arr[arr.length-1][1]}
 
@@ -39,7 +45,7 @@ function bouwOpbouw(){
  const st=$("#strook");st.style.display=r?"none":"";$("#noot-strook").style.display=r?"none":"";
  $(".eerste").classList.toggle("zondergraf",!r);
  aan={};(D.kanalen||[]).forEach(k=>aan[k.id]=true);
- $("#live").innerHTML=(D.kanalen||[]).map(k=>`<button class="chip" type="button" data-k="${k.id}" style="--c:${k.kleur}" aria-pressed="true"><i></i>${k.naam}<b id="p-${k.id}">100%</b></button>`).join("");
+ $("#live").innerHTML=(D.kanalen||[]).map(k=>`<button class="chip" type="button" data-k="${k.id}" style="--c:${kk(k)}" aria-pressed="true"><i></i>${k.naam}<b id="p-${k.id}">100%</b></button>`).join("");
  $$(".chip").forEach(b=>b.onclick=()=>{if(D.kanalen.length<2)return;const k=b.dataset.k;aan[k]=!aan[k];b.classList.toggle("uit",!aan[k]);b.setAttribute("aria-pressed",aan[k]);tekenGraf();b.blur()});
  if(!r){st.innerHTML=D.shots.map((s,i)=>`<button type="button" class="fs" data-i="${i}" aria-label="Naar ${mmss(s.start)}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><time>${mmss(s.start)}</time></button>`).join("");
   strookEl=$$(".fs",st);strookEl.forEach(b=>b.onclick=()=>{seek(D.shots[+b.dataset.i].start);speel();b.blur()});strookNu=-1}
@@ -57,14 +63,14 @@ function tekenGraf(){
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  let h="";
  D.segments.forEach((s,i)=>{const x=X(s.start),w=X(s.end)-x;
-  h+=`<rect class="band" data-i="${i}" x="${x.toFixed(1)}" y="${M.t}" width="${w.toFixed(1)}" height="${H-M.t-M.b}" fill="${s.c}" opacity=".09"/>`;
-  if(i)h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${H-M.b}" stroke="rgba(10,10,12,.9)" stroke-width="2"/>`;
-  h+=`<rect x="${(x+1).toFixed(1)}" y="${M.t-4}" width="${Math.max(0,w-2).toFixed(1)}" height="3" rx="1.5" fill="${s.c}"/>`;
-  h+=`<circle cx="${(x+w/2).toFixed(1)}" cy="${M.t-17}" r="9" fill="${s.c}"/><text x="${(x+w/2).toFixed(1)}" y="${M.t-13.2}" font-size="11" font-weight="700" fill="#0a0a0c" text-anchor="middle">${s.n}</text>`});
- [0,25,50,75,100].forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(160,185,230,${p===100?.3:.12})"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" fill="#7f899d" text-anchor="end">${p}%</text>`});
- [0,30,60,90,120,150].filter(t=>t<=dur).forEach(t=>{h+=`<text x="${X(t)}" y="${H-9}" font-size="11" fill="#7f899d" text-anchor="${t?"middle":"start"}">${mmss(t)}</text>`});
- D.kanalen.forEach(k=>{if(!aan[k.id])return;const pts=glad(k.ret.map(([t,p])=>[X(t),Y(p)]));h+=`<path d="${pts}" fill="none" stroke="${k.kleur}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`});
- h+=`<g id="ph"><line id="phl" y1="${M.t}" y2="${H-M.b}" stroke="#fff" stroke-width="1.5"/><g id="phd"></g></g>`;
+  h+=`<rect class="band" data-i="${i}" x="${x.toFixed(1)}" y="${M.t}" width="${w.toFixed(1)}" height="${H-M.t-M.b}" style="fill:${s.c}" opacity=".09"/>`;
+  if(i)h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${H-M.b}" style="stroke:${GK.scheiding}" stroke-width="2"/>`;
+  h+=`<rect x="${(x+1).toFixed(1)}" y="${M.t-4}" width="${Math.max(0,w-2).toFixed(1)}" height="3" rx="1.5" style="fill:${s.c}"/>`;
+  h+=`<circle cx="${(x+w/2).toFixed(1)}" cy="${M.t-17}" r="9" style="fill:${s.c}"/><text x="${(x+w/2).toFixed(1)}" y="${M.t-13.2}" font-size="11" font-weight="700" style="fill:${GK.nr}" text-anchor="middle">${s.n}</text>`});
+ [0,25,50,75,100].forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" style="stroke:${p===100?GK.raster100:GK.raster}"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" style="fill:${GK.as}" text-anchor="end">${p}%</text>`});
+ [0,30,60,90,120,150].filter(t=>t<=dur).forEach(t=>{h+=`<text x="${X(t)}" y="${H-9}" font-size="11" style="fill:${GK.as}" text-anchor="${t?"middle":"start"}">${mmss(t)}</text>`});
+ D.kanalen.forEach(k=>{if(!aan[k.id])return;const pts=glad(k.ret.map(([t,p])=>[X(t),Y(p)]));h+=`<path d="${pts}" fill="none" style="stroke:${kk(k)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`});
+ h+=`<g id="ph"><line id="phl" y1="${M.t}" y2="${H-M.b}" style="stroke:${GK.kop}" stroke-width="1.5"/><g id="phd"></g></g>`;
  svg.innerHTML=h;segNu=-1;ph(true)}
 
 /* ---------- alles wat met de video meeloopt ---------- */
@@ -92,8 +98,8 @@ function ph(force){
  items.forEach(it=>{const y=Y(it.p);it.dy=Math.max(y,prev+19);prev=it.dy});
  const over=prev+9-(H-M.b);if(over>0)items.forEach(it=>it.dy-=over);
  items.forEach(it=>{const y=Y(it.p),bx=left?x-10-bw:x+10;
-  g+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${it.k.kleur}" stroke="#0a0a0c" stroke-width="2"/>`;
-  g+=`<rect x="${bx}" y="${it.dy-9}" width="${bw}" height="18" rx="9" fill="#0a0a0c" fill-opacity=".88" stroke="${it.k.kleur}" stroke-opacity=".65"/><text x="${bx+bw/2}" y="${it.dy+4}" font-size="11" font-weight="700" fill="${it.k.kleur}" text-anchor="middle">${Math.round(it.p)}%</text>`});
+  g+=`<circle cx="${x}" cy="${y}" r="4.5" style="fill:${kk(it.k)};stroke:${GK.rand}" stroke-width="2"/>`;
+  g+=`<rect x="${bx}" y="${it.dy-9}" width="${bw}" height="18" rx="9" style="fill:${GK.label};stroke:${kk(it.k)}" stroke-opacity=".65"/><text x="${bx+bw/2}" y="${it.dy+4}" font-size="11" font-weight="700" style="fill:${kk(it.k)}" text-anchor="middle">${Math.round(it.p)}%</text>`});
  const pd=$("#phd");if(pd)pd.innerHTML=g}
 function seek(t){v.currentTime=Math.max(0,Math.min(dur-.05,t));ph(true)}
 function speel(){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
@@ -104,6 +110,8 @@ graf.addEventListener("pointerdown",e=>{gdrag=true;graf.setPointerCapture(e.poin
 graf.addEventListener("pointermove",e=>{if(gdrag)seek(grafT(e))});
 ["pointerup","pointercancel"].forEach(n=>graf.addEventListener(n,()=>gdrag=false));
 new ResizeObserver(()=>tekenGraf()).observe(graf);
+/* thema gewisseld: grafiek opnieuw tekenen in de kleuren van het nieuwe thema */
+document.addEventListener("oo-thema",()=>tekenGraf());
 
 /* ---------- eigen speler ---------- */
 const scrt=$("#scrt"),scrtImg=$("img",scrt),scrtTx=$("span",scrt);
@@ -150,8 +158,8 @@ document.addEventListener("keydown",e=>{const tag=e.target.tagName;if(e.metaKey|
 
 /* ---------- cijfers ---------- */
 function tel(el,doel,ms=1100){if(reduce||STIL){el.textContent=nf.format(doel);return}const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,4);el.textContent=nf.format(Math.round(doel*e));if(p<1)requestAnimationFrame(f)})(t0)}
-const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926","#6ea8ff","#9085e9"];
-const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
+const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926","#6ea8ff","#9085e9"].map((f,i)=>kv("kc-"+(i+1),f));
+const rgba=(c,o)=>`color-mix(in srgb,${c} ${Math.round(o*100)}%,transparent)`;
 function bouwKpis(){
  $("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
   const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
@@ -172,11 +180,11 @@ function bouwTabel(){
  $("#noot").textContent=(BDA.noot||"")+(rij.length>1?` Samen goed voor ${nf.format(tot)} weergaven.`:"")}
 
 /* ---------- wie keek er ---------- */
-const GEN=["#9085e9","#3987e5","#e8a838"];
+const GEN=["#9085e9","#3987e5","#e8a838"].map((f,i)=>kv("gen-"+(i+1),f));
 const OUD=/^(55|65)/;
 function vulDoel(){
  const g=$("#dgrid");if(!g||!D.doel)return;
- const d=D.doel,c=KN.instagram.kleur,vr=d.gender[0],VC=["#9085e9","#e8a838"];
+ const d=D.doel,c=KN.instagram.kleur,vr=d.gender[0],VC=[GEN[0],GEN[2]];
  const lmax=Math.max(...d.leeftijd.map(x=>x[1]));
  g.className="dgrid balken "+(d.volgers?"drie":"twee");
  const split=d.gender.map((s,i)=>`<i style="flex:${s[1]} 1 0;background:${GEN[i%GEN.length]}"></i>`).join("");
@@ -210,7 +218,7 @@ function bouwReacties(){
  $("#uit").innerHTML=TH.uitgelicht.map((u,i)=>`<button class="ut" type="button" data-l="${u.id}" style="--gl:${UG[i%2]}" aria-haspopup="dialog"><span class="kopu"><b>${u.n} reacties</b><em>${esc(u.p)}</em></span><p>${esc(u.t)}</p><span class="meer">Bekijk alle ${u.n}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span></button>`).join("");
  $$("#uit .ut").forEach(b=>b.onclick=()=>ladeOpen(b.dataset.l,b));
  const thMx=Math.max(...TH.rijen.map(r=>r[1]));
- $("#themas").innerHTML=TH.rijen.map(r=>`<div class="th${r[0].startsWith("Alleen emoji")?" rest":""}"${r[0].startsWith("Alleen emoji")?' style="--c:#55607a"':""}><span class="n">${esc(r[0])}</span><i style="--w:${(r[1]/thMx*100).toFixed(1)}%"></i><b>${r[1]}</b><span class="p">${nf1.format(r[2])}%</span></div>`).join("");
+ $("#themas").innerHTML=TH.rijen.map(r=>`<div class="th${r[0].startsWith("Alleen emoji")?" rest":""}"${r[0].startsWith("Alleen emoji")?' style="--c:${kv("th-rest","#55607a")}"':""}><span class="n">${esc(r[0])}</span><i style="--w:${(r[1]/thMx*100).toFixed(1)}%"></i><b>${r[1]}</b><span class="p">${nf1.format(r[2])}%</span></div>`).join("");
  $("#rc").innerHTML=D.comments.map(c=>`<div class="rc"><p>${esc(c.text)}</p><footer><b style="--c:${KN[c.platform].kleur}"><i></i>${PNAAM[c.platform]}</b>${c.likes?`<span>${c.likes} likes</span>`:""}</footer></div>`).join("")}
 
 /* ---------- onthullen + navigatie ---------- */

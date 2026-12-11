@@ -13,12 +13,13 @@ document.querySelectorAll("[data-stand]").forEach(e=>{const d=S[e.dataset.stand]
 
 const C=D.campagnen,R=C.flatMap(c=>c.reels),ST=C.flatMap(c=>c.stories);
 document.querySelectorAll("[data-n]").forEach(e=>e.textContent=R.length);
-const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926"];
-const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
+const kv=(n,f)=>`var(--${n},${f})`;
+const KC=["#3987e5","#9085e9","#ff7ab8","#35c28d","#e8a838","#d95926"].map((f,i)=>kv("kc-"+(i+1),f));
+const rgba=(c,o)=>`color-mix(in srgb,${c} ${Math.round(o*100)}%,transparent)`;
 const rv=(rs,k)=>som(rs.map(r=>r[k])),sv=ss=>som(ss.map(s=>s.views));
 const zonder=rs=>rs.filter(r=>r.inter==null).length;
 
-const KL={facebook:["Facebook","#6ea8ff"],instagram:["Instagram","#ff7ab8"],tiktok:["TikTok","#35e0d0"],youtube:["YouTube","#ff6b5e"]},KORT={facebook:"FB",instagram:"IG",tiktok:"TikTok",youtube:"YT"};
+const KL={facebook:["Facebook",kv("k-fb","#6ea8ff")],instagram:["Instagram",kv("k-ig","#ff7ab8")],tiktok:["TikTok",kv("k-tt","#35e0d0")],youtube:["YouTube",kv("k-yt","#ff6b5e")]},KORT={facebook:"FB",instagram:"IG",tiktok:"TikTok",youtube:"YT"};
 const dl=(rs)=>{const t={};rs.forEach(r=>(r.kanalen||[]).forEach(([id,n])=>t[id]=(t[id]||0)+n));return Object.entries(t).sort((a,b)=>b[1]-a[1])};
 const bar=(arr)=>`<div class="kdelen">${arr.map(([id,n])=>`<i style="flex:${n} 1 0;background:${KL[id][1]}" title="${KL[id][0]} ${nf.format(n)}"></i>`).join("")}</div>`;
 const leg=(arr)=>`<p class="kl">${arr.map(([id,n])=>`<span><i style="background:${KL[id][1]}"></i>${KL[id][0]} <b>${nf.format(n)}</b></span>`).join("")}</p>`;
@@ -36,7 +37,7 @@ $("#tsub").textContent=`${R.length} video's op Instagram, Facebook, TikTok en Yo
 
 function curve(a,dur,id){if(!a||a.length<2)return"";const w=300,h=64;const pts=a.map(([t,p])=>[t/dur*w,h-2-p/100*(h-6)]);
  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
- return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7ab8" stop-opacity=".4"/><stop offset="1" stop-color="#ff7ab8" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff7ab8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${kv("k-ig","#ff7ab8")}" stop-opacity=".4"/><stop offset="1" style="stop-color:${kv("k-ig","#ff7ab8")}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#g${id})"/><path d="${d}" fill="none" style="stroke:${kv("k-ig","#ff7ab8")}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 const at=(a,t)=>{let b=a[0];for(const x of a){if(x[0]<=t)b=x;else break}return b[1]};
 const pijl='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
 

@@ -1,0 +1,180 @@
+/* ================= THEMA OPA & OMA (klantpagina's) =================
+   Een bestand voor alle klantpagina's. Licht (wit-bruin huisstijl) is de standaard,
+   donker is het bestaande dashboard uit style.css van de pagina zelf.
+   Inladen, NA de eigen style.css van de pagina:
+     <link rel="stylesheet" href="/thema/thema.css?v=20261211g">
+     <script src="/thema/thema.js?v=20261211g"></script>
+   Elke keer openen = licht. De schakelaar zet html.donker alleen voor de weergave van dat moment, niets wordt bewaard.
+   Lichte regels staan in :where(html:not(.donker)), dus zonder extra gewicht:
+   ze winnen alleen op volgorde, precies zoals in het goedgekeurde ontwerp C. */
+
+/* ---------- kleuren die app.js gebruikt (kanalen, delen, grafiek), donker = standaard ---------- */
+:root{
+ --k-ig:#ff7ab8;--k-fb:#6ea8ff;--k-tt:#35e0d0;--k-yt:#ff6b5e;
+ --seg-1:#e8a838;--seg-2:#35c28d;--seg-3:#3987e5;--seg-4:#56c5ea;--seg-5:#9085e9;--seg-6:#d95926;
+ --kc-1:#3987e5;--kc-2:#9085e9;--kc-3:#ff7ab8;--kc-4:#35c28d;--kc-5:#e8a838;--kc-6:#d95926;--kc-7:#6ea8ff;--kc-8:#9085e9;
+ --gen-1:#9085e9;--gen-2:#3987e5;--gen-3:#e8a838;
+ --pal-1:#3987e5;--pal-2:#d95926;--pal-3:#9085e9;--pal-4:#35c28d;--pal-5:#e8a838;--pal-6:#6ea8ff;--pal-7:#ff7ab8;
+ --age-1:#6ea8ff;--age-2:#3987e5;--age-3:#35c28d;--age-4:#e8a838;--age-5:#d95926;--age-6:#9085e9;--age-7:#ff7ab8;
+ --graf-scheiding:rgba(10,10,12,.9);--graf-nr:#0a0a0c;--graf-raster:rgba(160,185,230,.12);--graf-raster-100:rgba(160,185,230,.3);
+ --graf-as:#7f899d;--graf-kop:#fff;--graf-rand:#0a0a0c;--graf-label:rgba(10,10,12,.88);--th-rest:#55607a;
+ --tk-spoor:rgba(255,255,255,.07);--tk-rand:rgba(200,215,245,.5);--tk-knop:#f6f5f2;--tk-icoon:#0a0a0c;
+}
+/* ---------- licht: wit, creme tegels, bruin, terracotta (zelfde look als de resultaten-PDF) ---------- */
+html:not(.donker){color-scheme:light;
+ --bg:#FBF8F4;--panel:#FFFFFF;--panel2:#F7F1EA;--kaart:#F7F1EA;--spoor:#E7DBCF;
+ --line:#EADFD4;--line2:#CDBBA9;
+ --text:#2B2420;--muted:#5F534B;--faint:#6B5F57;--h3:#A5412C;
+ --in:#A5412C;--goed:#4F7359;--let:#8A6A2F;
+ --kop-bg:rgba(255,255,255,.94);--kop-tekst:#2B2420;--kop-muted:#5F534B;--kop-lijn:#EADFD4;
+ --nav-bg:#F7F1EA;--nav-aan:#4A3226;--nav-aan-tekst:#FFFFFF;--mc-kop-bg:#FFFFFF;
+ --groot-bg:#4A3226;--groot-tekst:#FFFFFF;--groot-sub:#EBDCCF;
+ --k-ig:#B4165A;--k-fb:#1F56A8;--k-tt:#0B6F68;--k-yt:#B32A18;
+ --seg-1:#B5482F;--seg-2:#7A5C28;--seg-3:#4F7359;--seg-4:#35688A;--seg-5:#76527F;--seg-6:#5E4030;
+ --kc-1:#F2C9A6;--kc-2:#A5412C;--kc-3:#B4165A;--kc-4:#4F7359;--kc-5:#8A6A2F;--kc-6:#5E4030;--kc-7:#35688A;--kc-8:#76527F;
+ --gen-1:#76527F;--gen-2:#35688A;--gen-3:#8A6A2F;
+ --pal-1:#A5412C;--pal-2:#35688A;--pal-3:#76527F;--pal-4:#4F7359;--pal-5:#8A6A2F;--pal-6:#1F56A8;--pal-7:#B4165A;
+ --age-1:#35688A;--age-2:#1F56A8;--age-3:#4F7359;--age-4:#8A6A2F;--age-5:#B5482F;--age-6:#76527F;--age-7:#B4165A;
+ --graf-scheiding:#FFFFFF;--graf-nr:#FFFFFF;--graf-raster:rgba(110,85,60,.2);--graf-raster-100:rgba(110,85,60,.5);
+ --graf-as:#6B5F57;--graf-kop:#2B2420;--graf-rand:#FFFFFF;--graf-label:rgba(255,255,255,.94);--th-rest:#A39489;
+ --kaartrand:#B5622E;
+ --tk-spoor:#F7F1EA;--tk-rand:#9A8571;--tk-knop:#4A3226;--tk-icoon:#FFFFFF;
+}
+
+/* ---------- schakelaar licht / donker (thema.js zet hem achteraan in de kop) ---------- */
+.thema-knop{flex:none;display:inline-grid;place-items:center;width:44px;height:30px;padding:0;border:0;background:none;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.thema-knop .tk-spoor{position:relative;display:block;width:40px;height:22px;border-radius:999px;background:var(--tk-spoor);border:1px solid var(--tk-rand);transition:background-color .25s,border-color .25s}
+.thema-knop .tk-knop{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--tk-knop);color:var(--tk-icoon);display:grid;place-items:center;transition:transform .28s cubic-bezier(.3,.9,.3,1),background-color .25s}
+.thema-knop[aria-pressed="true"] .tk-knop{transform:translateX(18px)}
+.thema-knop svg{grid-area:1/1;width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,transform .28s}
+.thema-knop .tk-maan{fill:currentColor;stroke:none;opacity:0;transform:rotate(-40deg)}
+.thema-knop[aria-pressed="true"] .tk-maan{opacity:1;transform:none}
+.thema-knop[aria-pressed="true"] .tk-zon{opacity:0;transform:rotate(40deg)}
+.thema-knop:hover .tk-spoor{border-color:var(--text)}
+.thema-knop:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+.thema-knop.los{position:fixed;right:14px;bottom:14px;z-index:40}
+@media (max-width:700px){.kop-in>.thema-knop{margin-left:auto}.kop .tt{overflow:hidden}.kop h1{overflow:hidden;text-overflow:ellipsis}}
+html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wissel *::after{transition:background-color .28s ease,border-color .28s ease,color .28s ease,fill .28s ease,stroke .28s ease!important}
+@media (max-width:480px){.kop-in{gap:10px}.kop img.merk-logo{height:28px}.kop .tt{padding-left:10px}}
+/* telefoon, pagina's met de knop naar alle campagnes: daar is in de kop geen plek, thema.js zet de schakelaar onderaan de pagina */
+.thema-knop.onder{display:grid;margin:4px auto 28px}
+@media (prefers-reduced-motion:reduce){.thema-knop *{transition:none!important}html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wissel *::after{transition:none!important}}
+
+/* ---------- poppetje per sectie: staat met de voeten op de eerste rij kaarten ---------- */
+#cijfers .kpis,#totaal .kpis,#opbouw .delen,#kijkers .dgrid,#vervolg .vkaarten,#reacties>.uit,#reacties>.rcs{position:relative}
+#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{content:"";position:absolute;right:10px;bottom:100%;margin-bottom:-2px;width:124px;height:76px;background:right bottom/contain no-repeat;pointer-events:none;z-index:2}
+#cijfers .kpis::before{background-image:url(pop/juichen.png)}
+#totaal .kpis::before{background-image:url(pop/vergrootglas.png)}
+#opbouw .delen::before{background-image:url(pop/filmen.png)}
+#kijkers .dgrid::before{background-image:url(pop/tablet.png)}
+#vervolg .vkaarten::before{background-image:url(pop/presenteren.png)}
+#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{background-image:url(pop/boek.png)}
+/* een losse kaart links: daar staat het poppetje niet op, dan op de reacties eronder */
+#reacties>.sub+.uit:has(>.ut:only-child)::before{content:none}
+/* op de reacties is boven de kaarten alleen een tussenkop, dus een maatje kleiner */
+#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{height:52px}
+#kijkers .dgrid::before{margin-bottom:-1px}
+#reacties:has(>.sub+.uit>.ut:only-child)>.themas+h3{margin-top:38px}
+/* ruimte rechts boven de kaarten, zodat het poppetje nooit over tekst staat */
+.sec>h2:first-child{min-height:58px;display:flex;align-items:center;padding-right:136px;margin-bottom:10px}
+#reacties>h2:first-child{min-height:0;margin-top:8px;margin-bottom:0}
+#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:136px}
+#cijfers>.sub,#totaal>.sub,#kijkers>.sub{min-height:20px}
+.sk{min-height:58px;align-items:center;padding-right:136px}
+html.donker :is(.kpi:not(.groot),.dgrid,.ut,.rc,.rk,.sk2){border-top-color:rgba(226,140,84,.7)}
+html.donker .deel:not(.nu){border-top-color:rgba(226,140,84,.7)}
+html.donker #reacties .rcs+.uit .ut{border-top-color:transparent}
+@media (max-width:700px){#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs::before{height:50px!important;width:80px;right:6px}.sec>h2:first-child{min-height:44px;padding-right:86px}.sk,#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:86px}}
+
+/* ================= LICHT (wit-bruin) ================= */
+:where(html:not(.donker)) body{background:var(--bg);color:var(--text)}
+:where(html:not(.donker)) #aura,:where(html:not(.donker)) #raster{display:none}
+:where(html:not(.donker)) button:focus-visible,:where(html:not(.donker)) a:focus-visible,:where(html:not(.donker)) input:focus-visible{outline-color:var(--in)}
+/* kop */
+:where(html:not(.donker)) .kop{background:var(--kop-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--kop-lijn);color:var(--kop-tekst)}
+:where(html:not(.donker)) .kop img.merk-logo{content:url(logo-donker.svg);filter:none}
+:where(html:not(.donker)) .kop .merk{color:var(--kop-tekst)}
+:where(html:not(.donker)) .kop .tt{border-left-color:var(--kop-lijn)}
+:where(html:not(.donker)) .kop h1{color:var(--kop-tekst);font-weight:700}
+:where(html:not(.donker)) .kop .tt .ondr,:where(html:not(.donker)) .kop small{color:var(--kop-muted)}
+:where(html:not(.donker)) #nav{background:var(--nav-bg);border-color:var(--kop-lijn)}
+:where(html:not(.donker)) #nav a{color:var(--kop-muted)}
+:where(html:not(.donker)) #nav a:hover{color:var(--kop-tekst)}
+:where(html:not(.donker)) #nav a.aan{background:var(--nav-aan);color:var(--nav-aan-tekst);box-shadow:none}
+:where(html:not(.donker)) .mc{border-color:var(--line);background:var(--kaart);color:var(--muted)}
+:where(html:not(.donker)) .mc b{color:var(--text)}
+:where(html:not(.donker)) .mc svg{fill:var(--c,var(--muted))}
+:where(html:not(.donker)) .mc svg.lijn{fill:none;stroke:var(--c,var(--muted))}
+:where(html:not(.donker)) .kop .mc{border-color:var(--kop-lijn);background:var(--mc-kop-bg);color:var(--kop-muted)}
+:where(html:not(.donker)) .kop .mc b{color:var(--kop-tekst)}
+:where(html:not(.donker)) .kop .mc svg{fill:var(--c,var(--kop-muted))}
+:where(html:not(.donker)) .kop .mc svg.lijn{fill:none;stroke:var(--c,var(--kop-muted))}
+:where(html:not(.donker)) .mc svg[style*="ff7ab8"]{--c:var(--k-ig)!important}
+:where(html:not(.donker)) .mc svg[style*="6ea8ff"]{--c:var(--k-fb)!important}
+:where(html:not(.donker)) .mc svg[style*="35e0d0"]{--c:var(--k-tt)!important}
+:where(html:not(.donker)) .mc svg[style*="ff6b5e"]{--c:var(--k-yt)!important}
+:where(html:not(.donker)) .mc.mp a.mpl:focus-visible{outline-color:var(--in)}
+:where(html:not(.donker)) .alle{color:var(--text);background:var(--panel2);border-color:var(--line2)}
+/* panelen en kaarten */
+:where(html:not(.donker)) .pan{background:var(--panel);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px;box-shadow:0 1px 0 #F1E8DE}
+:where(html:not(.donker)) .kaart,:where(html:not(.donker)) .deel,:where(html:not(.donker)) .chip,:where(html:not(.donker)) .kpi,:where(html:not(.donker)) .tw,:where(html:not(.donker)) .tabs,:where(html:not(.donker)) .dgrid,:where(html:not(.donker)) .ut,:where(html:not(.donker)) .rc,:where(html:not(.donker)) .vq blockquote,:where(html:not(.donker)) .vall,:where(html:not(.donker)) .vti .vic,:where(html:not(.donker)) .wissel{background:var(--kaart)}
+:where(html:not(.donker)) th{background:var(--panel2);color:var(--muted)}
+:where(html:not(.donker)) .sec h2,:where(html:not(.donker)) #lade h2{font-family:var(--oo-font);color:var(--text)}
+:where(html:not(.donker)) .sec h2{font-size:23px;font-weight:700;letter-spacing:-.02em}
+:where(html:not(.donker)) .sec h3{font-size:13px;letter-spacing:0;text-transform:none;font-weight:700;color:var(--h3)}
+:where(html:not(.donker)) .deel .nr{color:#fff}
+:where(html:not(.donker)) .deel.nu{background:color-mix(in srgb,var(--c) 10%,var(--kaart));border-color:var(--c)}
+:where(html:not(.donker)) .deel time,:where(html:not(.donker)) .kleg em,:where(html:not(.donker)) .kvoet em,:where(html:not(.donker)) .kpct em,:where(html:not(.donker)) .kpi .ksub,:where(html:not(.donker)) .noot,:where(html:not(.donker)) .rc footer,:where(html:not(.donker)) td .geen,:where(html:not(.donker)) #tab td .geen,:where(html:not(.donker)) .vnoot,:where(html:not(.donker)) .vits sup,:where(html:not(.donker)) .vnoot sup,:where(html:not(.donker)) .nu-t{color:var(--faint)}
+:where(html:not(.donker)) .kpi,:where(html:not(.donker)) .deel,:where(html:not(.donker)) .rc,:where(html:not(.donker)) .vall,:where(html:not(.donker)) .chip,:where(html:not(.donker)) .vq blockquote{border-color:transparent}
+:where(html:not(.donker)) .tw,:where(html:not(.donker)) #graf,:where(html:not(.donker)) .graf{background:#FFFFFF;border-color:var(--line);box-shadow:none}
+:where(html:not(.donker)) #graf::before{display:none}
+:where(html:not(.donker)) .speler{box-shadow:0 16px 40px -14px rgba(70,40,10,.38);border-color:var(--line2);border-radius:20px}
+:where(html:not(.donker)) .speler .groot:hover{background:color-mix(in srgb,var(--in) 60%,transparent)}
+:where(html:not(.donker)) .kpi::after,:where(html:not(.donker)) .ut::after{display:none}
+:where(html:not(.donker)) .kpi b{color:var(--text)}
+:where(html:not(.donker)) .kpi.groot{border-color:var(--groot-bg);background:var(--groot-bg);color:var(--groot-tekst)}
+:where(html:not(.donker)) .kpi.groot b{color:var(--groot-tekst)}
+:where(html:not(.donker)) .kpi.groot span,:where(html:not(.donker)) .kpi.groot .ksub{color:var(--groot-sub)}
+:where(html:not(.donker)) .kdelen i.rest,:where(html:not(.donker)) .kpct i,:where(html:not(.donker)) .lft i,:where(html:not(.donker)) .th i,:where(html:not(.donker)) .vritme i{background:var(--spoor)}
+:where(html:not(.donker)) .lft i::after{background:#A39489}
+:where(html:not(.donker)) .vritme i.aan{background:rgb(var(--c))}
+:where(html:not(.donker)) .tw tr.nu td{background:var(--panel2)}
+@container (max-width:720px){:where(html:not(.donker)) #tab th:first-child,:where(html:not(.donker)) #tab td:first-child{background:#FFFFFF}:where(html:not(.donker)) #tab th:first-child{background:var(--panel2)}}
+:where(html:not(.donker)) .chip.uit{opacity:.45}
+:where(html:not(.donker)) .strook .fs time{color:#fff}
+/* lade en tooltip */
+:where(html:not(.donker)) #lade .scrim{background:rgba(50,32,14,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+:where(html:not(.donker)) #lade .blad{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none;border-left-color:var(--line2);box-shadow:-24px 0 60px rgba(60,35,10,.28)}
+:where(html:not(.donker)) #lade .x{background:var(--kaart)}
+:where(html:not(.donker)) #lade .x:hover{background:var(--panel2)}
+:where(html:not(.donker)) #lade .x svg{stroke:var(--text)}
+:where(html:not(.donker)) #tip{background:var(--kaart);color:var(--text);box-shadow:0 10px 28px rgba(60,35,10,.22)}
+/* pakketten */
+:where(html:not(.donker)) .t4{--c:128,92,46}
+:where(html:not(.donker)) .t6{--c:165,65,44}
+:where(html:not(.donker)) .t12{--c:74,50,38}
+:where(html:not(.donker)) .vkaart{border-color:rgba(var(--c),.45);background:linear-gradient(180deg,rgba(var(--c),.11),var(--kaart) 62%)}
+:where(html:not(.donker)) .vkaart.top{border-color:rgb(var(--c));border-width:2px;background:linear-gradient(180deg,rgba(var(--c),.2),rgba(var(--c),.05) 62%),var(--kaart);box-shadow:0 16px 34px -22px rgba(var(--c),.9)}
+:where(html:not(.donker)) .vn span{color:rgb(var(--c))}
+:where(html:not(.donker)) .vnaam{color:var(--text)}
+:where(html:not(.donker)) .vits{border-color:rgba(var(--c),.3);background:rgba(var(--c),.07)}
+:where(html:not(.donker)) .vits svg{background:rgb(var(--c));color:#fff}
+:where(html:not(.donker)) .vvan::before{background:rgba(var(--c),.16)}
+:where(html:not(.donker)) .vvan::after{background:rgba(var(--c),.35)}
+:where(html:not(.donker)) .vkaart.top .vkop{background:var(--groot-bg);border-radius:12px 12px 0 0}
+:where(html:not(.donker)) .vkaart.top .vkop .vn span,:where(html:not(.donker)) .vkaart.top .vkop .vnaam{color:#FFFFFF}
+:where(html:not(.donker)) .vkaart.top .vkop .vn em,:where(html:not(.donker)) .vkaart.top .vkop p{color:var(--groot-sub)}
+:where(html:not(.donker)) .vkaart.top .vritme i{background:rgba(255,255,255,.22)}
+:where(html:not(.donker)) .vkaart.top .vritme i.aan{background:#F2C9A6}
+:where(html:not(.donker)) .vi>i{background:rgba(165,65,44,.14);color:var(--in)}
+:where(html:not(.donker)) .vp.top{background:rgba(165,65,44,.08)}
+:where(html:not(.donker)) .vp.top .vl{color:var(--in)}
+@media (max-width:700px){:where(html:not(.donker)) .sec h2{font-size:21px}}
+:where(html:not(.donker)) .dn svg circle:not([data-i]){stroke:var(--spoor)}
+:where(html:not(.donker)) .dn.t3 .mid b,:where(html:not(.donker)) .dn.t3 .mid span{text-shadow:none}
+:where(html:not(.donker)) .rb h3{font-size:16px;font-weight:700;color:var(--text)}
+:where(html:not(.donker)) .sk2 h3{font-size:14px;font-weight:600;color:var(--text)}
+/* bruine bovenrand op de kaarten (uit ontwerp A Keuken, Ivar 11-12) */
+:where(html:not(.donker)) .kpi:not(.groot),:where(html:not(.donker)) .deel,:where(html:not(.donker)) .dgrid,:where(html:not(.donker)) .ut,:where(html:not(.donker)) .rc,:where(html:not(.donker)) .rk,:where(html:not(.donker)) .sk2{border-top:3px solid var(--kaartrand)}
+:where(html:not(.donker)) .deel.nu{border-top-color:var(--c)}
+:where(html:not(.donker)) #reacties .rcs+.uit .ut{border-top:0}

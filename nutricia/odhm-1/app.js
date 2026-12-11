@@ -10,10 +10,17 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const v=$("#v"),sp=$("#sp"),dur=D.duur;
 
 /* segmentkleuren: een set voor de strook, de banden in de grafiek en de scrubber */
-const SEGK=["#e8a838","#35c28d","#3987e5","#56c5ea","#9085e9","#d95926"];
+/* Kleuren komen uit /thema/thema.css (licht en donker). De waarde achter de komma is de donkere kleur,
+   voor als het thema niet is ingeladen. Wisselen van thema kleurt alles vanzelf mee. */
+const kv=(n,f)=>`var(--${n},${f})`;
+const SEGK=["#e8a838","#35c28d","#3987e5","#56c5ea","#9085e9","#d95926"].map((f,i)=>kv("seg-"+(i+1),f));
 D.segments.forEach((s,i)=>{s.c=SEGK[i%SEGK.length];s.d=s.end-s.start});
 const segVan=t=>{const i=D.segments.findIndex(s=>t>=s.start&&t<s.end);return i<0?D.segments.length-1:i};
-const KN={};D.kanalen.forEach(k=>KN[k.id]=k);
+const KLR={facebook:kv("k-fb","#6ea8ff"),instagram:kv("k-ig","#ff7ab8"),tiktok:kv("k-tt","#35e0d0"),youtube:kv("k-yt","#ff6b5e")};
+/* data.js geeft per kanaal een vaste (donkere) kleur mee: die van het thema gaat voor */
+const KN={};D.kanalen.forEach(k=>KN[k.id]={...k,kleur:KLR[k.id]||k.kleur});
+const kk=k=>(KN[k.id]||k).kleur;
+const GK={scheiding:kv("graf-scheiding","rgba(10,10,12,.9)"),nr:kv("graf-nr","#0a0a0c"),raster:kv("graf-raster","rgba(160,185,230,.12)"),raster100:kv("graf-raster-100","rgba(160,185,230,.3)"),as:kv("graf-as","#7f899d"),kop:kv("graf-kop","#fff"),rand:kv("graf-rand","#0a0a0c"),label:kv("graf-label","rgba(10,10,12,.88)")};
 
 /* TikTok geeft hele procenten (trapjes): glad maken met een glijdend gemiddelde van ±2, de steile start blijft ongemoeid */
 D.kanalen.forEach(k=>{if(k.id!=="tiktok")return;const r=k.ret;k.ret=r.map(([t,p],i)=>{if(t<6)return [t,p];const w=Math.min(2,i-5,r.length-1-i);let s=0,n=0;for(let j=i-w;j<=i+w;j++){s+=r[j][1];n++}return [t,s/n]})});
@@ -27,7 +34,7 @@ deelEl.forEach(b=>b.onclick=()=>{seek(D.segments[+b.dataset.i].start);speel();b.
 
 /* ---------- kanaalchips met live percentage ---------- */
 const aan={};D.kanalen.forEach(k=>aan[k.id]=true);
-$("#live").innerHTML=D.kanalen.map(k=>`<button class="chip" type="button" data-k="${k.id}" style="--c:${k.kleur}" aria-pressed="true"><i></i>${k.naam}<b id="p-${k.id}">100%</b></button>`).join("");
+$("#live").innerHTML=D.kanalen.map(k=>`<button class="chip" type="button" data-k="${k.id}" style="--c:${kk(k)}" aria-pressed="true"><i></i>${k.naam}<b id="p-${k.id}">100%</b></button>`).join("");
 $$(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;aan[k]=!aan[k];b.classList.toggle("uit",!aan[k]);b.setAttribute("aria-pressed",aan[k]);tekenGraf();b.blur()});
 
 /* ---------- retentiegrafiek ---------- */
@@ -38,14 +45,14 @@ function tekenGraf(){
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  let h="";
  D.segments.forEach((s,i)=>{const x=X(s.start),w=X(s.end)-x;
-  h+=`<rect class="band" data-i="${i}" x="${x.toFixed(1)}" y="${M.t}" width="${w.toFixed(1)}" height="${H-M.t-M.b}" fill="${s.c}" opacity=".09"/>`;
-  if(i)h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${H-M.b}" stroke="rgba(10,10,12,.9)" stroke-width="2"/>`;
-  h+=`<rect x="${(x+1).toFixed(1)}" y="${M.t-4}" width="${Math.max(0,w-2).toFixed(1)}" height="3" rx="1.5" fill="${s.c}"/>`;
-  h+=`<circle cx="${(x+w/2).toFixed(1)}" cy="${M.t-17}" r="9" fill="${s.c}"/><text x="${(x+w/2).toFixed(1)}" y="${M.t-13.2}" font-size="11" font-weight="700" fill="#0a0a0c" text-anchor="middle">${s.n}</text>`});
- [0,25,50,75,100,125].forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(160,185,230,${p===100?.3:.12})"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" fill="#7f899d" text-anchor="end">${p}%</text>`});
- [0,30,60,90,120,150].filter(t=>t<=dur).forEach(t=>{h+=`<text x="${X(t)}" y="${H-9}" font-size="11" fill="#7f899d" text-anchor="${t?"middle":"start"}">${mmss(t)}</text>`});
- D.kanalen.forEach(k=>{if(!aan[k.id])return;const pts=glad(k.ret.map(([t,p])=>[X(t),Y(p)]));h+=`<path d="${pts}" fill="none" stroke="${k.kleur}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`});
- h+=`<g id="ph"><line id="phl" y1="${M.t}" y2="${H-M.b}" stroke="#fff" stroke-width="1.5"/><g id="phd"></g></g>`;
+  h+=`<rect class="band" data-i="${i}" x="${x.toFixed(1)}" y="${M.t}" width="${w.toFixed(1)}" height="${H-M.t-M.b}" style="fill:${s.c}" opacity=".09"/>`;
+  if(i)h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${H-M.b}" style="stroke:${GK.scheiding}" stroke-width="2"/>`;
+  h+=`<rect x="${(x+1).toFixed(1)}" y="${M.t-4}" width="${Math.max(0,w-2).toFixed(1)}" height="3" rx="1.5" style="fill:${s.c}"/>`;
+  h+=`<circle cx="${(x+w/2).toFixed(1)}" cy="${M.t-17}" r="9" style="fill:${s.c}"/><text x="${(x+w/2).toFixed(1)}" y="${M.t-13.2}" font-size="11" font-weight="700" style="fill:${GK.nr}" text-anchor="middle">${s.n}</text>`});
+ [0,25,50,75,100,125].forEach(p=>{h+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(p)}" y2="${Y(p)}" style="stroke:${p===100?GK.raster100:GK.raster}"${p===100?' stroke-dasharray="3 4"':""}/><text x="${M.l-8}" y="${Y(p)+4}" font-size="11" style="fill:${GK.as}" text-anchor="end">${p}%</text>`});
+ [0,30,60,90,120,150].filter(t=>t<=dur).forEach(t=>{h+=`<text x="${X(t)}" y="${H-9}" font-size="11" style="fill:${GK.as}" text-anchor="${t?"middle":"start"}">${mmss(t)}</text>`});
+ D.kanalen.forEach(k=>{if(!aan[k.id])return;const pts=glad(k.ret.map(([t,p])=>[X(t),Y(p)]));h+=`<path d="${pts}" fill="none" style="stroke:${kk(k)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`});
+ h+=`<g id="ph"><line id="phl" y1="${M.t}" y2="${H-M.b}" style="stroke:${GK.kop}" stroke-width="1.5"/><g id="phd"></g></g>`;
  svg.innerHTML=h;segNu=-1;ph(true)}
 
 /* ---------- alles wat met de video meeloopt ---------- */
@@ -69,8 +76,8 @@ function ph(force){
  items.forEach(it=>{const y=Y(it.p);it.dy=Math.max(y,prev+19);prev=it.dy});
  const over=prev+9-(H-M.b);if(over>0)items.forEach(it=>it.dy-=over);
  items.forEach(it=>{const y=Y(it.p),bx=left?x-10-bw:x+10;
-  g+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${it.k.kleur}" stroke="#0a0a0c" stroke-width="2"/>`;
-  g+=`<rect x="${bx}" y="${it.dy-9}" width="${bw}" height="18" rx="9" fill="#0a0a0c" fill-opacity=".88" stroke="${it.k.kleur}" stroke-opacity=".65"/><text x="${bx+bw/2}" y="${it.dy+4}" font-size="11" font-weight="700" fill="${it.k.kleur}" text-anchor="middle">${Math.round(it.p)}%</text>`});
+  g+=`<circle cx="${x}" cy="${y}" r="4.5" style="fill:${kk(it.k)};stroke:${GK.rand}" stroke-width="2"/>`;
+  g+=`<rect x="${bx}" y="${it.dy-9}" width="${bw}" height="18" rx="9" style="fill:${GK.label};stroke:${kk(it.k)}" stroke-opacity=".65"/><text x="${bx+bw/2}" y="${it.dy+4}" font-size="11" font-weight="700" style="fill:${kk(it.k)}" text-anchor="middle">${Math.round(it.p)}%</text>`});
  $("#phd").innerHTML=g}
 function seek(t){v.currentTime=Math.max(0,Math.min(dur-.05,t));ph(true)}
 function speel(){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
@@ -81,6 +88,8 @@ graf.addEventListener("pointerdown",e=>{gdrag=true;graf.setPointerCapture(e.poin
 graf.addEventListener("pointermove",e=>{if(gdrag)seek(grafT(e))});
 ["pointerup","pointercancel"].forEach(n=>graf.addEventListener(n,()=>gdrag=false));
 new ResizeObserver(()=>tekenGraf()).observe(graf);
+/* thema gewisseld: grafiek opnieuw tekenen in de kleuren van het nieuwe thema */
+document.addEventListener("oo-thema",()=>{tekenGraf();if(typeof pies!=="undefined")pies.forEach(p=>p.mesh&&p.mesh.forEach((m,i)=>{const c=los(p.reg.cols[i%p.reg.cols.length]);m.material.color.set(c);m.material.emissive.set(c)}))});
 
 /* ---------- eigen speler ---------- */
 $("#scrs").innerHTML=D.segments.map(s=>`<span style="--c:${s.c};left:${(s.start/dur*100).toFixed(3)}%;width:${(s.d/dur*100).toFixed(3)}%"><i></i></span>`).join("");
@@ -130,9 +139,9 @@ document.addEventListener("keydown",e=>{const tag=e.target.tagName;if(e.metaKey|
 /* ---------- cijfers ---------- */
 function tel(el,doel,ms=1100){if(reduce||STIL){el.textContent=nf.format(doel);return}const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,4);el.textContent=nf.format(Math.round(doel*e));if(p<1)requestAnimationFrame(f)})(t0)}
 function spark(a,c,n){const mx=Math.max(...a),mn=Math.min(...a),w=200,h=28;const pts=a.map((y,i)=>[i/(a.length-1)*w,h-2-(y-mn)/(mx-mn||1)*(h-6)]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
- return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
-const KC=["#3987e5","#9085e9","#35c28d","#e8a838","#d95926","#6ea8ff","#6ea8ff","#ff7ab8"];
-const rgba=(h,o)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${o})`;
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${c}" stop-opacity=".35"/><stop offset="1" style="stop-color:${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" style="stroke:${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+const KC=["#3987e5","#9085e9","#35c28d","#e8a838","#d95926","#6ea8ff","#6ea8ff","#ff7ab8"].map((f,i)=>kv("kc-"+(i+1),f));
+const rgba=(c,o)=>`color-mix(in srgb,${c} ${Math.round(o*100)}%,transparent)`;
 $("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
  const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
  const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
@@ -146,15 +155,17 @@ const T=D.tabel,cols=[["Weergaven","views"],["Likes","likes"],["Reacties","comme
 const f=x=>x==null?'<span class="geen">geen data</span>':nf.format(x);
 $("#tab").innerHTML=`<thead><tr><th>Kanaal</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Gem. kijktijd</th></tr></thead><tbody>`+D.kanalen.map(k=>{const r=T[k.id];
  const lk=f(r.likes)+(r.likes_extra?`<small class="tsub">${esc(r.likes_extra)}</small>`:"");
- return `<tr style="--c:${k.kleur}"><td><i></i>${k.naam}</td><td>${f(r.views)}</td><td>${lk}</td><td>${f(r.comments)}</td><td>${f(r.shares)}</td><td>${f(r.saves)}</td><td>${Math.round(r.avg)} sec</td></tr>`}).join("")+"</tbody>";
+ return `<tr style="--c:${kk(k)}"><td><i></i>${k.naam}</td><td>${f(r.views)}</td><td>${lk}</td><td>${f(r.comments)}</td><td>${f(r.shares)}</td><td>${f(r.saves)}</td><td>${Math.round(r.avg)} sec</td></tr>`}).join("")+"</tbody>";
 $("#noot").textContent="Cijfers zoals het kanaal ze zelf meet. YouTube deelt geen aantal opgeslagen.";
 
 /* ---------- wie keek er ---------- */
-const PAL=["#3987e5","#d95926","#9085e9","#35c28d","#e8a838","#6ea8ff","#ff7ab8"],GEN=["#9085e9","#3987e5","#e8a838"],AGE=["#6ea8ff","#3987e5","#35c28d","#e8a838","#d95926","#9085e9","#ff7ab8"];
+const PAL=["#3987e5","#d95926","#9085e9","#35c28d","#e8a838","#6ea8ff","#ff7ab8"].map((f,i)=>kv("pal-"+(i+1),f)),GEN=["#9085e9","#3987e5","#e8a838"].map((f,i)=>kv("gen-"+(i+1),f)),AGE=["#6ea8ff","#3987e5","#35c28d","#e8a838","#d95926","#9085e9","#ff7ab8"].map((f,i)=>kv("age-"+(i+1),f));
+/* three.js kan geen var() lezen: de kleur van dit moment uit het thema halen */
+const los=c=>{const m=/^var\((--[\w-]+),(.+)\)$/.exec(c);if(!m)return c;return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||m[2]};
 
 const R=47,C=2*Math.PI*R;
 function donut(id,stukken,cols,mid,midS){REG[id]={stukken,cols};const tot=stukken.reduce((a,s)=>a+s[1],0);let off=0;
- const arcs=stukken.map((s,i)=>{const l=s[1]/tot*C,a=`<circle data-i="${i}" cx="60" cy="60" r="${R}" stroke="${cols[i%cols.length]}" stroke-dasharray="${l.toFixed(2)} ${(C-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=l;return a}).join("");
+ const arcs=stukken.map((s,i)=>{const l=s[1]/tot*C,a=`<circle data-i="${i}" cx="60" cy="60" r="${R}" style="stroke:${cols[i%cols.length]}" stroke-dasharray="${l.toFixed(2)} ${(C-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=l;return a}).join("");
  const leg=stukken.map((s,i)=>`<li data-i="${i}"><i style="background:${cols[i%cols.length]}"></i><span class="n">${esc(s[0])}</span><span class="p">${nf1.format(s[1])}%</span></li>`).join("");
  return [`<div class="dn" data-d="${id}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" stroke="rgba(255,255,255,.05)"/>${arcs}</svg><div class="mid"><b>${mid}</b><span>${midS}</span></div></div>`,`<ul class="leg" data-d="${id}">${leg}</ul>`]}
 function hover(box){$$(".leg li",box).forEach(li=>{const d=li.parentNode.dataset.d,dn=$(`.dn[data-d="${d}"]`,box);li.onmouseenter=()=>{dn.classList.add("hov");$$("circle[data-i]",dn).forEach(c=>c.classList.toggle("on",c.dataset.i===li.dataset.i));li.classList.add("on")};li.onmouseleave=()=>{dn.classList.remove("hov");li.classList.remove("on")}})}
@@ -178,7 +189,7 @@ class Pie3D{
   this.ray=new T.Raycaster();this.mp=new T.Vector2(9,9);
   const tot=reg.stukken.reduce((s,x)=>s+x[1],0);let ang=0;
   this.hoek=reg.stukken.map(s=>{const dd=s[1]/tot*Math.PI*2,o={a:ang,d:dd,h:.02};ang+=dd;return o});this.naar=this.hoek.map(h=>({...h,h:1}));this.van=this.hoek.map(h=>({...h}));this.t0=performance.now();this.dur=1400;this.rotIn=-2.2;this.off=this.hoek.map(()=>({o:0}));
-  this.mesh=reg.stukken.map((s,i)=>{const m=new T.Mesh(new T.BufferGeometry(),new T.MeshPhysicalMaterial({color:reg.cols[i%reg.cols.length],metalness:.2,roughness:.32,clearcoat:1,clearcoatRoughness:.25,emissive:reg.cols[i%reg.cols.length],emissiveIntensity:.1}));m.userData.i=i;this.g.add(m);return m});
+  this.mesh=reg.stukken.map((s,i)=>{const m=new T.Mesh(new T.BufferGeometry(),new T.MeshPhysicalMaterial({color:los(reg.cols[i%reg.cols.length]),metalness:.2,roughness:.32,clearcoat:1,clearcoatRoughness:.25,emissive:los(reg.cols[i%reg.cols.length]),emissiveIntensity:.1}));m.userData.i=i;this.g.add(m);return m});
   if(STIL){this.hoek=this.naar.map(h=>({...h}));this.t0=null;this.rotIn=0;this.mesh.forEach((_,i)=>this.bouw(i))}
   this.events();this.grootte();this.ro=new ResizeObserver(()=>this.grootte());this.ro.observe(box);this.loop()}
  grootte(){const w=this.box.clientWidth,h=this.box.clientHeight;if(!w||!h)return;this.R.setSize(w,h,false);this.cam.aspect=w/h;const af=8.3;this.cam.position.set(0,af*.8,af);this.cam.lookAt(0,-.15,0);this.cam.updateProjectionMatrix()}
@@ -221,7 +232,7 @@ function vulDoel(){
  const g=$("#dgrid");
  if(LG){g.innerHTML=D.kanalen.map(k=>{const d=D.doel.find(x=>x.id===k.id),top=d.gender[0],mx=d.leeftijd.reduce((a,b)=>b[1]>a[1]?b:a);
    const G=donut("g-"+k.id,d.gender,GEN,Math.round(top[1])+"%",esc(top[0].toLowerCase())),A=donut("a-"+k.id,d.leeftijd,AGE,esc(mx[0]),"grootste groep");
-   return `<div class="kol" style="--c:${k.kleur}"><div class="kh"><b><i></i>${k.naam}</b></div>${G[0]}${G[1]}<div class="lijn"></div>${A[0]}${A[1]}</div>`}).join("");
+   return `<div class="kol" style="--c:${kk(k)}"><div class="kh"><b><i></i>${k.naam}</b></div>${G[0]}${G[1]}<div class="lijn"></div>${A[0]}${A[1]}</div>`}).join("");
   hover(g);mount3d(g);return}
  g.classList.add("balken");
  g.innerHTML=D.kanalen.map(k=>{const d=D.doel.find(x=>x.id===k.id),vr=d.gender[0];
@@ -229,7 +240,7 @@ function vulDoel(){
   const gl=d.gender.map((s,i)=>`<span><i style="background:${GEN[i%GEN.length]}"></i>${esc(s[0])} ${nf1.format(s[1])}%</span>`).join("");
   const perRij={};d.leeftijd.forEach(x=>perRij[LPLEK[x[0]]||x[0]]=x);
   const lf=LRIJ.map(r=>{const x=perRij[r];if(!x)return `<li class="leeg"></li>`;return `<li class="${OUD.test(x[0])?"oud":""}"><span class="n">${esc(x[0])}</span><i style="--w:${(x[1]/lmax*100).toFixed(1)}%"></i><b>${nf1.format(x[1])}%</b></li>`}).join("");
-  return `<div class="kol" style="--c:${k.kleur}"><div class="kh"><b><i></i>${k.naam}</b></div><div class="gkop"><b>${Math.round(vr[1])}%</b> vrouw</div><div class="gsplit">${split}</div><div class="gleg">${gl}</div><div class="lijn"></div><ul class="lft">${lf}</ul></div>`}).join("")}
+  return `<div class="kol" style="--c:${kk(k)}"><div class="kh"><b><i></i>${k.naam}</b></div><div class="gkop"><b>${Math.round(vr[1])}%</b> vrouw</div><div class="gsplit">${split}</div><div class="gleg">${gl}</div><div class="lijn"></div><ul class="lft">${lf}</ul></div>`}).join("")}
 vulDoel();
 $("#dnoot").textContent="Elk kanaal meet op een eigen manier (Facebook weergaven van 3 seconden, TikTok kijkers, YouTube weergaven). TikTok rapporteert 55+ als een groep.";
 
@@ -254,7 +265,7 @@ $$("#uit .ut,.kpi .klik").forEach(b=>b.onclick=()=>ladeOpen(b.dataset.l,b));
 $$("[data-x]",lade).forEach(e=>e.onclick=ladeDicht);
 document.addEventListener("keydown",e=>{if(ladeId&&e.key==="Escape"){e.preventDefault();ladeDicht()}});
 const thMx=Math.max(...TH.rijen.map(r=>r[1]));
-$("#themas").innerHTML=TH.rijen.map(r=>`<div class="th${r[0]==="Overig"?" rest":""}"${r[0]==="Overig"?' style="--c:#55607a"':""}><span class="n">${esc(r[0])}</span><i style="--w:${(r[1]/thMx*100).toFixed(1)}%"></i><b>${r[1]}</b><span class="p">${nf1.format(r[2])}%</span></div>`).join("");
+$("#themas").innerHTML=TH.rijen.map(r=>`<div class="th${r[0]==="Overig"?" rest":""}"${r[0]==="Overig"?' style="--c:${kv("th-rest","#55607a")}"':""}><span class="n">${esc(r[0])}</span><i style="--w:${(r[1]/thMx*100).toFixed(1)}%"></i><b>${r[1]}</b><span class="p">${nf1.format(r[2])}%</span></div>`).join("");
 const PN={facebook:"Facebook",instagram:"Instagram",tiktok:"TikTok",youtube:"YouTube"};
 $("#rc").innerHTML=D.comments.map(c=>`<div class="rc"><p>${esc(c.text)}</p><footer><b style="--c:${KN[c.platform].kleur}"><i></i>${PN[c.platform]}</b>${c.likes?`<span>${c.likes} likes</span>`:""}</footer></div>`).join("");
 
