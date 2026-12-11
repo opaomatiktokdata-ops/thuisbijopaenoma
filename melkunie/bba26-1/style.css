@@ -128,7 +128,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .kpi button.ksub{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .kpi button.ksub:hover{color:var(--text)}
 .kpi button.ksub svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kdelen{display:flex;gap:2px;height:8px;margin-top:auto;padding-top:14px;box-sizing:content-box;margin-bottom:8px}.kdelen i{display:block;border-radius:4px;min-width:4px}
+.kdelen{display:flex;gap:2px;height:8px;margin-top:auto;padding-top:12px;box-sizing:content-box;margin-bottom:6px;flex:none}.kdelen i{display:block;border-radius:4px;min-width:4px}.kdelen i.rest{background:rgba(255,255,255,.08)}
+.kleg{display:flex;justify-content:space-between;gap:4px;margin-top:5px}
+.kleg div{flex:none}
+.kpi .kleg b{font-size:var(--oo-fs-13);font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--c);margin:0}
+.kleg em{display:block;font-style:normal;font-size:10px;line-height:1.3;color:var(--faint);white-space:nowrap}
+.kvoet{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:12px;margin-bottom:3px;min-width:0}
+.kvoet .kst{display:flex;gap:3px;flex:none}.kvoet .kst i{display:block;width:6px;height:6px;border-radius:50%}
+.kvoet em{font-style:normal;font-size:var(--oo-fs-11);line-height:1.3;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:720px){.kpi:nth-child(-n+4)>span{display:flex;align-items:flex-end;min-height:2.9em;line-height:1.45}.kvoet .kst{display:none}}
 .kpct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:8px}
 .kpct b{font-size:clamp(15px,1.7cqw,20px);font-weight:700;letter-spacing:-.02em;color:var(--c);margin:0;line-height:1.2}
 .kpct i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
@@ -445,3 +453,23 @@ html{overflow-x:clip}@media(max-width:640px){.kop .alle{display:none}}
 #tab td .geen{display:inline-block;font-size:inherit;color:var(--faint)}
 @container (max-width:720px){#tab{min-width:740px}#tab th:first-child,#tab td:first-child{width:128px;position:sticky;left:0;z-index:1;background:#10141d}#tab th:first-child{background:#141923}}
 .kpct div:only-child{grid-column:1 / -1}
+
+
+.mc.mp a.mpl{display:inline-flex;border-radius:6px;transition:transform .15s,opacity .15s}.mc.mp a.mpl:hover{transform:scale(1.15)}.mc.mp a.mpl:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+
+/* reacties passen op één scherm (Ivar 11-12) */
+@media (min-width:1101px){.rcs{columns:3}.rc{padding:10px 14px;margin-bottom:10px}.rc p{font-size:var(--oo-fs-13);line-height:1.45}.rc footer{margin-top:6px}}
+#reacties .rcs+.uit{margin-top:4px}
+/* meer reacties = gewone link, geen kaart (Ivar 11-12) */
+#reacties .rcs+.uit{display:block}
+#reacties .rcs+.uit .ut{background:none;border:0;padding:4px 0;width:auto;box-shadow:none;overflow:visible}
+#reacties .rcs+.uit .ut::before,#reacties .rcs+.uit .ut::after{display:none}
+#reacties .rcs+.uit .ut .kopu,#reacties .rcs+.uit .ut>p{display:none}
+#reacties .rcs+.uit .ut .meer{margin:0;font-size:var(--oo-fs-14)}
+#reacties .rcs+.uit .ut:hover{transform:none}#reacties .rcs+.uit .ut:hover .meer{text-decoration:underline}
+#vervolg>h2{margin-bottom:var(--oo-sp-16)}
+/* koppen in dezelfde stijl als de titel bovenaan (Ivar 11-12) */
+.sec h2{font-weight:600;letter-spacing:-.02em;font-size:20px;line-height:1.2}
+#cijfers>h2{margin-bottom:var(--oo-sp-16)}
+/* pagina eindigt bij de pakketten (Ivar 11-12) */
+@media (min-width:1101px){.lay{padding-bottom:16px}}

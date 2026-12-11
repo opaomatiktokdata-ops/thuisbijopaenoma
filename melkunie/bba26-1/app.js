@@ -158,12 +158,19 @@ function spark(a,c,n){const mx=Math.max(...a),mn=Math.min(...a),w=200,h=28;const
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#sg${n})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 function bouwKpis(){
  $("#kpis").innerHTML=D.kpis.filter(k=>!/bereik|tot het eind|% bekeken|volledig bekeken/i.test(k.k+" "+(k.sub||""))).map((k,i)=>{const c=KC[i%KC.length];
-  const kop=k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
-  const sub=k.sub?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(k.sub)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(k.sub)}</small>`):"";
+  const enkel=k.pct&&k.pct.length===1&&!KN[k.pct[0][0]]?k.pct[0]:null;
+  const kaal=!k.delen&&!k.pct&&!(k.spark&&D.spark&&D.spark[k.spark]);
+  const komma=kaal&&k.sub?k.sub.indexOf(", "):-1;
+  const subt=enkel?enkel[0]:k.delen?"":komma>0?k.sub.slice(0,komma):k.sub;
+  const kop=enkel?`<b>${enkel[1]}%</b>`:k.pct?"":`<b${k.tekst?"":` data-v="${k.v}"`}>${k.tekst?esc(k.tekst):"0"}</b>`;
+  const sub=subt?(k.lade?`<button class="ksub klik" type="button" data-l="${k.lade}">${esc(subt)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>`:`<small class="ksub">${esc(subt)}</small>`):"";
   let onder="";
-  if(k.delen)onder=`<div class="kdelen">${k.delen.map(([id,n])=>`<i style="flex:${n} 1 0;background:${KN[id].kleur}" title="${KN[id].naam} ${nf.format(n)}"></i>`).join("")}</div>`;
+  if(k.delen){const tot=k.delen.reduce((s,[,n])=>s+n,0)||1;
+   onder=`<div class="kleg">${k.delen.map(([id,n])=>`<div style="--c:${KN[id].kleur}" title="${KN[id].naam} ${nf.format(n)}"><b>${Math.round(n/tot*100)}%</b><em>${esc(KORT[id]||KN[id].naam)}</em></div>`).join("")}</div><div class="kdelen">${k.delen.map(([id,n])=>`<i style="flex:${n} 1 0;background:${KN[id].kleur}" title="${KN[id].naam} ${nf.format(n)}"></i>`).join("")}</div>`}
+  else if(enkel){const w=Math.max(0,Math.min(100,enkel[1]));onder=`<div class="kdelen"><i style="flex:${w} 1 0;background:${c}"></i>${w<100?`<i class="rest" style="flex:${100-w} 1 0"></i>`:""}</div>`}
   else if(k.pct)onder=`<div class="kpct">${k.pct.map(([id,p])=>{const pl=KN[id];return `<div style="--c:${pl?pl.kleur:KN.instagram.kleur};--w:${Math.min(100,p)}%" title="${esc(pl?pl.naam:id)}"><b>${p}%</b><i></i><em>${esc(pl?KORT[id]:id)}</em></div>`}).join("")}</div>`;
   else if(k.spark&&D.spark&&D.spark[k.spark])onder=spark(D.spark[k.spark],c,i);
+  else if(komma>0){const dl=(D.kpis.find(x=>x.delen)||{}).delen||[];onder=`<div class="kvoet">${/kanalen/i.test(k.sub.slice(komma))?`<span class="kst">${dl.map(([id])=>`<i style="background:${KN[id].kleur}"></i>`).join("")}</span>`:""}<em>${esc(k.sub.slice(komma+2))}</em></div>`}
   return `<div class="kpi${k.groot?" groot":""}${k.breed?" breed":""}" style="--gl:${rgba(c,.26)}"><span>${esc(k.k)}</span>${kop}${sub}${onder}</div>`}).join("");
  $$(".kpi .klik").forEach(b=>b.onclick=()=>ladeOpen(b.dataset.l,b));
  const p=$("#cijfers");if(p.classList.contains("in"))toon(p)}
@@ -181,7 +188,7 @@ function bouwTabel(){
  const stand=r=>{if(!r.stand)return"";const p=r.stand.split("-");return `<small class="tsub">stand ${+p[2]} ${MND2[p[1]-1]}</small>`};
  $("#tab").innerHTML=`<thead><tr><th>${kan?"Kanaal":"Onderdeel"}</th>${kol.map(([,n])=>`<th>${n}</th>`).join("")}</tr></thead><tbody>`+rij.map(r=>`<tr class="${r.vid&&r.vid===D.id&&V.length>1?"nu":""}" style="--c:${(KN[r.pl]||KN.instagram).kleur}"><td><i></i>${esc(r.naam)}${r.datum&&r.story?`<small>${esc(r.datum)}</small>`:""}${stand(r)}</td>${kol.map(([k])=>`<td>${cel(r,k)}</td>`).join("")}</tr>`).join("")+"</tbody>";
  const tot=rij.reduce((a,r)=>a+(typeof r.views==="number"?r.views:0),0);
- $("#noot").textContent=(BDA.noot||"")+(rij.length>1?` Samen goed voor ${nf.format(tot)} weergaven.`:"")}
+ const _n=$("#noot");if(_n)_n.textContent=(BDA.noot||"")+(BDA.stand&&BDA.stand.auto?`, stand ${datum(BDA.stand.auto)}.`:".")}
 
 /* ---------- wie keek er ---------- */
 const GEN=["#9085e9","#3987e5","#e8a838"];
@@ -226,9 +233,9 @@ function bouwReacties(){
  const pls=D.kanalen_reacties||[...new Set(D.comments.map(c=>c.platform))];
  const namen=pls.map(id=>KN[id].naam);const lijst=namen.length>1?namen.slice(0,-1).join(", ")+" en "+namen[namen.length-1]:namen[0];
  const tot=TH?TH.totaal:(D.lijsten&&D.lijsten.alle?D.lijsten.alle.length:D.comments.length);
- $("#rsub").textContent=TH?`${nf.format(tot)} reacties van kijkers op ${lijst}, elke reactie ingedeeld op hoofdthema.`:`${nf.format(tot)} reacties van kijkers op ${lijst}, letterlijk overgenomen.`;
+ $("#rsub").textContent=TH?`${nf.format(tot)} reacties van kijkers op ${lijst}, elke reactie ingedeeld op hoofdthema.`:`Reacties van kijkers op ${lijst}, letterlijk overgenomen.`;
  const UI=TH?TH.uitgelicht:(D.uitgelicht||[]);
- $("#uit").innerHTML=UI.map((u,i)=>`<button class="ut" type="button" data-l="${u.id}" style="--gl:${UG[i%2]}" aria-haspopup="dialog"><span class="kopu"><b>${u.n} reacties</b><em>${esc(u.p||"")}</em></span><p>${esc(u.t)}</p><span class="meer">Bekijk alle ${u.n}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span></button>`).join("");
+ $("#uit").innerHTML=UI.map((u,i)=>`<button class="ut" type="button" data-l="${u.id}" style="--gl:${UG[i%2]}" aria-haspopup="dialog"><span class="kopu"><b>Meer reacties</b><em>${esc(u.p||"")}</em></span><p>${esc(u.t)}</p><span class="meer">Bekijk meer reacties<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span></button>`).join("");
  $$("#uit .ut").forEach(b=>b.onclick=()=>ladeOpen(b.dataset.l,b));
  const th=$("#themas"),hh=$("#h-themas");
  if(TH){const thMx=Math.max(...TH.rijen.map(r=>r[1]));hh.style.display="";th.style.display="";
