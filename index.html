@@ -1,291 +1,304 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oma's kookboek komt eraan · Thuis bij Opa en Oma</title>
-<meta name="description" content="Oma's kookboek komt eraan. Schrijf je in en hoor als eerste wanneer je het kunt bestellen. Als bedankje: drie herfstrecepten van oma.">
-<link rel="canonical" href="https://opa-en-oma.nl/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://opa-en-oma.nl/">
+<meta name="description" content="Laat je e-mailadres achter voor nieuws over het kookboek van opa en oma. Je krijgt meteen oma's gratis boekje met negen recepten.">
 <meta property="og:title" content="Oma's kookboek komt eraan">
-<meta property="og:description" content="Schrijf je in en hoor als eerste wanneer je het kookboek van opa en oma kunt bestellen.">
-<meta property="og:image" content="https://opa-en-oma.nl/img/stilleven-1200.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<meta property="og:description" content="Schrijf je in en krijg meteen oma's gratis boekje met negen recepten.">
+<link rel="canonical" href="https://opa-en-oma.nl/">
+<meta property="og:url" content="https://opa-en-oma.nl/">
+<meta property="og:image" content="https://opa-en-oma.nl/img/og.jpg">
+<meta name="theme-color" content="#FAF6EF">
+<link rel="preload" href="fonts/petrona.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root {
-    --paper: #fbf8f0;
-    --card: #ffffff;
-    --ink: #3a2a26;
-    --muted: #7a6560;
-    --line: #e7d9c8;
-    --accent: #995e4f;
-    --accent-dark: #7d4a3d;
-    --cta: #b4501f;
-    --cta-dark: #963f15;
-    --soep: #c9631a;
-    --lunch: #b07a0c;
-    --hoofd: #2b5c9e;
-    --toetje: #c8243b;
+  @font-face { font-family: Petrona; src: url(fonts/petrona.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+  @font-face { font-family: Petrona; src: url(fonts/petrona-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: Karla; src: url(fonts/karla.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+  @font-face { font-family: Caveat; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #FAF6EF; color: #2E2224; font-family: Petrona, Georgia, serif; font-size: 19px; line-height: 1.62; }
+  img, video { display: block; max-width: 100%; height: auto; }
+  a { color: #8C2F2D; }
+  :focus-visible { outline: 3px solid #1F5A7A; outline-offset: 2px; }
+
+  .blad { max-width: 640px; margin: 0 auto; padding: 0 22px; }
+  p { margin: 0 0 1.05em; }
+  h1 { font-size: 34px; line-height: 1.1; font-weight: 700; margin: 0 0 10px; letter-spacing: -.01em; }
+  h2 { font-size: 27px; line-height: 1.2; font-weight: 700; margin: 2.4em 0 .7em; }
+
+  /* bovenkant */
+  .kop-foto { width: 100%; height: 150px; object-fit: cover; object-position: 50% 30%; }
+  .boven { padding-top: 16px; }
+  .boven p { font-size: 18px; line-height: 1.5; margin-bottom: 14px; }
+
+  /* formulier: zo gewoon mogelijk */
+  form.inschrijf { font-family: Karla, system-ui, sans-serif; margin: 0; }
+  form.inschrijf label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+  .veld { display: flex; flex-direction: column; gap: 8px; }
+  .veld input { font: inherit; font-size: 18px; padding: 12px 13px; border: 2px solid #2E2224; border-radius: 3px; background: #fff; color: #2E2224; width: 100%; min-height: 50px; }
+  .veld input::placeholder { color: #756560; }
+  .veld input[aria-invalid="true"] { border-color: #A3211B; }
+  .knop { font: inherit; font-size: 18px; font-weight: 700; min-height: 50px; padding: 11px 18px; border: 2px solid #8C2F2D; border-radius: 3px; background: #8C2F2D; color: #fff; cursor: pointer; }
+  .knop:hover { background: #742523; border-color: #742523; }
+  .knop:disabled { opacity: .6; cursor: default; }
+  .melding { min-height: 0; margin: 6px 0 0; font-size: 16px; font-weight: 700; color: #8A1C17; }
+  .melding:empty { display: none; }
+  .klein { font-size: 15px; line-height: 1.4; color: #5A4843; margin: 8px 0 0; }
+  .gelukt { font-family: Karla, system-ui, sans-serif; border-left: 4px solid #8C2F2D; padding: 4px 0 4px 16px; }
+  .gelukt h3 { font-family: Petrona, serif; font-size: 22px; margin: 0 0 6px; }
+  .gelukt ol { margin: 0; padding-left: 22px; font-size: 17px; }
+
+  /* foto's: gewoon recht, bijschrift in handschrift */
+  figure { margin: 1.9em -22px; }
+  figure img { width: 100%; }
+  figcaption, .hand { font-family: Caveat, "Bradley Hand", cursive; }
+  figcaption { font-size: 23px; line-height: 1.15; color: #4A3735; padding: 8px 22px 0; }
+  figure.smal { margin-left: 0; margin-right: 0; max-width: 300px; }
+  figure.smal figcaption { padding-left: 0; }
+  figure.film { max-width: 300px; margin-left: 0; margin-right: 0; }
+  figure.film video { width: 100%; background: #1c1414; }
+  figure.film figcaption { padding-left: 0; }
+
+  /* wat er gezegd is: in handschrift, op een eigen regel */
+  .zei { font-family: Caveat, "Bradley Hand", cursive; font-size: 29px; line-height: 1.15; color: #8C2F2D; margin: .75em 0 .75em 0; padding-left: 14px; border-left: 2px solid #D9C6B2; }
+  .aanhef, .groet { font-family: Caveat, "Bradley Hand", cursive; font-size: 30px; line-height: 1.1; color: #2E2224; margin-bottom: .5em; }
+  .groet { margin-top: 1.2em; }
+
+  .lijst { margin: 0 0 1.2em; padding-left: 1.4em; }
+  .lijst li { margin-bottom: .32em; padding-left: .2em; }
+  .lijst .hand { font-size: 23px; line-height: 1.1; color: #8C2F2D; display: block; }
+
+  .streep { border: 0; border-top: 1px solid #D9C6B2; margin: 2.6em 0 0; }
+  .onder { font-family: Karla, system-ui, sans-serif; font-size: 16px; color: #5A4843; padding: 18px 0 44px; }
+
+  @media (min-width: 720px) {
+    body { font-size: 20px; }
+    .blad { padding: 0; }
+    h1 { font-size: 46px; margin-bottom: 14px; }
+    h2 { font-size: 32px; }
+    .kop-foto { height: min(34vh, 330px); max-width: 640px; margin: 28px auto 0; }
+    .boven { padding-top: 22px; }
+    .boven p { font-size: 20px; }
+    .veld { flex-direction: row; }
+    .veld input { flex: 1; }
+    figure { margin: 2.2em 0; }
+    figure.breed { margin-right: -120px; }
+    figcaption { padding-left: 0; font-size: 25px; }
+    figure.smal, figure.film { max-width: 320px; }
+    figure.rechts { float: right; margin: .3em -120px 1em 28px; }
+    .zei { font-size: 33px; }
+    .ruim { clear: both; }
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--paper); color: var(--ink); font: 400 17px/1.6 Fraunces, Georgia, serif; -webkit-font-smoothing: antialiased; }
-  img { max-width: 100%; height: auto; display: block; }
-  a { color: var(--accent); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-  .script { font-family: Caveat, cursive; font-weight: 700; color: var(--accent); }
-  .kicker { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
-  h1, h2 { font-weight: 800; letter-spacing: -.015em; line-height: 1.05; }
-  h2 { font-size: clamp(30px, 5.5vw, 44px); margin-top: 8px; }
-
-  /* top */
-  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
-  .brand { font-weight: 800; font-size: 19px; text-decoration: none; color: var(--ink); }
-  .brand .script { font-size: 24px; margin-right: 2px; }
-
-  /* hero */
-  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 40px 0 72px; }
-  .hero h1 { font-size: clamp(40px, 7vw, 66px); margin: 14px 0 18px; }
-  .hero h1 .script { display: block; font-size: .78em; font-weight: 700; letter-spacing: 0; margin-bottom: 4px; }
-  .hero .lead { font-size: 19px; color: var(--muted); max-width: 32ch; }
-  .hero .lead b { color: var(--ink); font-weight: 600; }
-  .bonus { margin-top: 18px; padding: 12px 16px; background: var(--card); border: 1px dashed var(--accent); border-radius: 12px; font-size: 15.5px; color: var(--muted); max-width: 480px; }
-  .bonus b { color: var(--accent); }
-  .visual { position: relative; padding-bottom: 40px; }
-  .visual .main { border-radius: 22px; }
-  .visual .mini { position: absolute; right: -10px; bottom: 0; width: 34%; transform: rotate(4deg); }
-  .visual .mini img { border-radius: 3px; background: #fff; box-shadow: 0 2px 4px rgba(58,42,38,.1), 0 18px 36px -10px rgba(58,42,38,.4); }
-  .visual .mini figcaption { position: absolute; top: -14px; left: -18px; background: var(--cta); color: #fff; font-family: Caveat, cursive; font-weight: 700; font-size: 19px; padding: 2px 12px; border-radius: 999px; transform: rotate(-8deg); white-space: nowrap; }
-  .cover { position: relative; justify-self: center; width: min(360px, 100%); }
-  .cover img { border-radius: 4px; box-shadow: 0 2px 4px rgba(58,42,38,.08), 0 24px 50px -12px rgba(58,42,38,.35); transform: rotate(2.5deg); background: #fff; }
-  .cover .badge { position: absolute; top: -18px; left: -22px; width: 104px; height: 104px; border-radius: 50%; background: var(--cta); color: #fff; display: grid; place-items: center; text-align: center; transform: rotate(-10deg); box-shadow: 0 8px 20px -6px rgba(150,63,21,.5); font-size: 12px; font-weight: 800; letter-spacing: .14em; line-height: 1.15; text-transform: uppercase; }
-  .cover .badge big { display: block; font-family: Caveat, cursive; font-size: 30px; letter-spacing: 0; text-transform: none; }
-
-  /* form */
-  form.signup { margin-top: 28px; max-width: 480px; }
-  .row { display: flex; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 6px; transition: border-color .15s; }
-  .row:focus-within { border-color: var(--accent); }
-  .row input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 12px 12px; font: inherit; font-size: 17px; color: var(--ink); }
-  .row button { border: 0; border-radius: 10px; background: var(--cta); color: #fff; font: 600 16px/1 Fraunces, Georgia, serif; padding: 0 20px; cursor: pointer; white-space: nowrap; transition: background .15s; }
-  .row button:hover { background: var(--cta-dark); }
-  .row button:disabled { opacity: .7; cursor: wait; }
-  .fine { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
-  .msg { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 12px; font-size: 16px; }
-  .msg.ok { display: block; background: #eef4e8; color: #2f5a22; }
-  .msg.err { display: block; background: #fbe4e8; color: #8c2f2d; }
-  .proof { margin-top: 18px; font-size: 15px; color: var(--muted); }
-  .proof b { color: var(--ink); }
-
-  /* sections */
-  section.blok { padding: 72px 0; border-top: 1px solid var(--line); }
-  .center { text-align: center; }
-  .intro { max-width: 600px; margin: 14px auto 0; color: var(--muted); font-size: 18px; }
-
-  .recepten { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 860px; margin-left: auto; margin-right: auto; gap: 18px; margin-top: 40px; }
-  .rc { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-  .rc img { aspect-ratio: 1; object-fit: cover; background: var(--paper); }
-  .rc .t { padding: 16px 18px 20px; border-top: 4px solid var(--c); }
-  .rc .k { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; font-weight: 800; color: var(--c); }
-  .rc h3 { font-size: 20px; font-weight: 800; line-height: 1.15; margin: 6px 0 8px; hyphens: auto; overflow-wrap: break-word; }
-  .rc p { font-family: Caveat, cursive; font-size: 21px; line-height: 1.1; color: var(--muted); }
-
-  .boek { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; }
-  .boek p { color: var(--muted); font-size: 18px; margin-top: 14px; }
-  .feat { list-style: none; display: grid; gap: 12px; }
-  .feat li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 17px; color: var(--muted); }
-  .feat b { color: var(--ink); }
-
-  .over { display: grid; grid-template-columns: .95fr 1.05fr; gap: 48px; align-items: center; }
-  .over.solo { grid-template-columns: 1fr; max-width: 680px; text-align: center; }
-  .over figure img { border-radius: 18px; }
-  .over figure figcaption { font-family: Caveat, cursive; font-size: 20px; color: var(--muted); text-align: center; margin-top: 8px; }
-  .over p { font-size: 18px; color: var(--muted); margin-top: 14px; }
-  .over blockquote { font-family: Caveat, cursive; font-size: 30px; line-height: 1.1; color: var(--accent); margin-top: 20px; }
-
-
-  .slot { background: var(--accent); color: #fff; border-radius: 28px; padding: 56px 24px; text-align: center; margin: 72px 0; }
-  .slot .kicker { color: #f3d9cc; }
-  .slot h2 { color: #fff; }
-  .slot p { color: #f3e4dc; max-width: 46ch; margin: 12px auto 0; font-size: 18px; }
-  .slot form.signup { margin: 26px auto 0; }
-  .slot .row { border-color: transparent; }
-  .slot .fine { color: #f3d9cc; }
-  .slot .fine a { color: #fff; }
-
-  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; color: var(--muted); }
-
-  @media (max-width: 860px) {
-    .hero, .boek, .over { grid-template-columns: 1fr; gap: 36px; }
-    .hero { padding-top: 16px; }
-    .visual .mini { right: 4px; width: 30%; }
-    .recepten { grid-template-columns: 1fr; max-width: 420px; }
-    .rc img { aspect-ratio: 16 / 10; }
-  }
-  @media (max-width: 480px) {
-    .row { flex-direction: column; }
-    .brand { font-size: 16px; }
-    .brand .script { font-size: 20px; }
-      .hero h1 { margin: 10px 0 12px; }
-    .row button { padding: 15px; }
-    .rc h3 { font-size: 17px; }
-    .rc p { font-size: 18px; }
-    .feat { grid-template-columns: 1fr; }
-    section.blok { padding: 56px 0; }
-  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="#"><span class="script">Thuis bij</span> Opa en Oma</a>
-  </header>
+<img class="kop-foto" src="img/opa-oma.webp" width="1100" height="770" alt="Oma en opa lachend in de keuken, oma met een bord hartige taart in haar handen">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div>
-      <div class="kicker">Thuis bij opa en oma · het kookboek</div>
-      <h1><span class="script">Binnenkort te bestellen:</span>Het kookboek van oma</h1>
-      <p class="lead">Ruim 60 recepten die opa en oma echt elke week maken, met bij elk gerecht een verhaal van vroeger. <b>Schrijf je in en hoor als eerste</b> wanneer je het boek kunt bestellen.</p>
+<main class="blad">
 
-      <form class="signup" novalidate>
-        <div class="row">
-          <input type="email" name="email_address" required autocomplete="email" placeholder="jouw@email.nl" aria-label="E-mailadres">
-          <button type="submit">Zet mij op de lijst</button>
-        </div>
-        <p class="fine">Je krijgt mails over oma's kookboek. Afmelden kan altijd. <a href="privacy.html">Privacy</a></p>
-        <div class="msg" role="status"></div>
-      </form>
-
-      <p class="bonus"><b>Bedankje van oma:</b> na je inschrijving krijg je meteen drie van haar herfstrecepten in je mail.</p>
-      <p class="proof">Meer dan <b>360.000 volgers</b> op onze kanalen samen</p>
-    </div>
-
-    <div class="visual">
-      <!-- Vervang door een echte foto van opa en oma in de keuken: img/opa-oma.jpg -->
-      <img class="main" src="img/stilleven-1200.jpg" fetchpriority="high" alt="Herfst op de keukentafel van oma" width="1200" height="904">
-      <figure class="mini">
-        <img src="img/cover.jpg" alt="Het gratis boekje Herfst bij Oma" width="910" height="1287">
-        <figcaption>+ gratis bedankje</figcaption>
-      </figure>
-    </div>
-  </section>
-</div>
-
-<!-- KOOKBOEK -->
-<section class="blok">
-  <div class="wrap boek">
-    <div>
-      <div class="kicker">Wat je kunt verwachten</div>
-      <h2>De keuken van vroeger, in één boek</h2>
-      <p>Kom binnen in de keuken van vroeger. Een boek vol vertrouwde geuren, warme herinneringen en gerechten die nooit uit de mode raken: van stamppot en pannenkoeken tot ouderwetse stoof. Eerlijke, eenvoudige recepten die bewijzen dat liefde nog altijd het belangrijkste ingrediënt is.</p>
-      <p><b>Sta je op de lijst, dan hoor je het als eerste</b> zodra je het boek kunt bestellen.</p>
-    </div>
-    <ul class="feat">
-      <li><b>Ruim 60 familierecepten</b> die opa en oma echt elke week maken</li>
-      <li><b>Verhalen van vroeger</b> bij elk gerecht</li>
-      <li><b>Een mooi cadeau</b> voor jong en oud</li>
-      <li><b>Gewoon makkelijk:</b> geen poespas, wel lekker</li>
-    </ul>
-  </div>
-</section>
-
-<!-- RECEPTEN -->
-<section class="blok">
-  <div class="wrap">
-    <div class="center">
-      <div class="kicker">Bedankje voor je inschrijving</div>
-      <h2>Alvast drie recepten van oma</h2>
-      <p class="intro">Wie zich inschrijft krijgt meteen <i>Herfst bij Oma</i> in de mail: een voorproefje van het boek met een voorgerecht, een hoofdgerecht en een toetje.</p>
-    </div>
-    <div class="recepten">
-      <article class="rc" style="--c: var(--soep)">
-        <img src="img/soep-640.jpg" alt="Pompoen-wortelsoep" loading="lazy" width="640" height="640">
-        <div class="t"><div class="k">Voorgerecht</div><h3>Pompoen-wortelsoep</h3><p>"Kijk eens hoe geel."</p></div>
-      </article>
-      <article class="rc" style="--c: var(--hoofd)">
-        <img src="img/hoofd-640.jpg" alt="Hachee met abdijbok in een stoofpan" loading="lazy" width="640" height="640">
-        <div class="t"><div class="k">Hoofdgerecht</div><h3>Hachee met abdijbok</h3><p>"Het belangrijkste vind ik dat je met roomboter begint."</p></div>
-      </article>
-      <article class="rc" style="--c: var(--toetje)">
-        <img src="img/toetje-640.jpg" alt="Brusselse appelen met ijs" loading="lazy" width="640" height="640">
-        <div class="t"><div class="k">Toetje</div><h3>Brusselse appelen</h3><p>"Dat is zo'n simpel gerecht. En zo lekker."</p></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-
-<!-- OVER -->
-<section class="blok">
-  <div class="wrap over solo">
-    <!-- Zodra img/opa-oma.jpg er is: <figure><img src="img/opa-oma.jpg" alt="Opa en oma in de keuken"></figure> terugzetten -->
-    <div>
-      <div class="kicker">Over opa en oma</div>
-      <h2>Ouderwetse dingen zijn gewoon lekker</h2>
-      <p>Kleinzoon Ivar zette de camera aan terwijl oma kookte. Geen poespas, gewoon eten zoals het hoort, en al snel schreven duizenden mensen: "dit doet me denken aan vroeger."</p>
-      <blockquote>"Ik hou van makkelijk, maar het moet natuurlijk wel lekker zijn!"</blockquote>
-    </div>
-  </div>
-</section>
-
-
-<div class="wrap">
-  <section class="slot">
-    <div class="kicker">Zet de waterkoker aan</div>
-    <h2>Mis het kookboek niet</h2>
-    <p>Schrijf je in en hoor als eerste wanneer je het kookboek van oma kunt bestellen. Als bedankje krijg je meteen drie van haar herfstrecepten.</p>
-    <form class="signup" novalidate>
-      <div class="row">
-        <input type="email" name="email_address" required autocomplete="email" placeholder="jouw@email.nl" aria-label="E-mailadres">
-        <button type="submit">Zet mij op de lijst</button>
+  <div class="boven">
+    <h1>Oma's kookboek komt eraan.</h1>
+    <p>Ik ben Ivar, de kleinzoon. Het boek met 50 recepten van oma is nog niet af. Laat je mailadres achter, dan mail ik je zodra er nieuws is. Oma's boekje met negen recepten krijg je meteen cadeau.</p>
+    <form class="inschrijf" method="post" novalidate>
+      <label for="email-1">Je e-mailadres</label>
+      <div class="veld">
+        <input id="email-1" name="email_address" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="naam@voorbeeld.nl" aria-describedby="uitleg-1">
+        <button class="knop" type="submit">Stuur mij het boekje</button>
       </div>
-      <p class="fine">Je krijgt mails over oma's kookboek. Afmelden kan altijd. <a href="privacy.html">Privacy</a></p>
-      <div class="msg" role="status"></div>
+      <p class="melding" role="status" aria-live="polite"></p>
+      <p class="klein" id="uitleg-1">Gratis. Je krijgt alleen mail over het kookboek en uitschrijven kan in elke mail.</p>
     </form>
-  </section>
+  </div>
 
-  <footer>
-    <span>© 2026 My Story · Thuis bij Opa en Oma</span>
-    <span><a href="https://www.instagram.com/opa_en_oma" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@opa_en_oma" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/opaenoma" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.youtube.com/@IvarvBeers" target="_blank" rel="noopener">YouTube</a></span>
-    <span><a href="privacy.html">Privacy</a> · <a href="mailto:info@thuisbijopaenoma.nl">info@thuisbijopaenoma.nl</a></span>
-  </footer>
-</div>
+  <h2>Even vertellen hoe het zit</h2>
+  <p class="aanhef">Hoi,</p>
+  <p>Ik ben ooit gaan filmen voor mijn eigen kinderen. Zodat zij later kunnen zien wie mijn opa en oma zijn.</p>
+  <p>Inmiddels kijken jullie mee. En bijna elke dag vraagt er iemand wanneer het kookboek komt. Eén iemand stuurt me zelfs elke dag een berichtje en telt de dagen. Toen ik dit filmpje maakte stond de teller op 53.</p>
+
+  <figure class="film">
+    <video controls playsinline preload="none" poster="img/video-poster.webp" width="540" height="960" aria-label="Filmpje uit de keuken waarin oma en Ivar over het kookboek praten">
+      <source src="oma-kookboek.mp4" type="video/mp4">
+      <track kind="captions" src="oma-kookboek.vtt" srclang="nl" label="Nederlands" default>
+    </video>
+    <figcaption>26 seconden uit de keuken, met ondertiteling</figcaption>
+  </figure>
+
+  <p>Dus ja, het komt eraan. We werken aan 50 recepten van oma. Wanneer het klaar is en wat het gaat kosten weet ik nog niet, en ik beloof liever niks wat ik niet waar kan maken. Zodra ik het weet, hoor je het in je mail.</p>
+  <p>En omdat het december is, wil ik jullie in de tussentijd iets anders vertellen.</p>
+
+  <h2>Kerst bij oma thuis, vroeger</h2>
+
+  <p>In oktober zat ik met oma en haar zussen in de auto. De camera stond aan, zoals altijd. Ergens onderweg ging het over kerst van vroeger, en toen waren ze niet meer te stoppen.</p>
+  <p class="zei">“De kerst bij ons was altijd een feest.”</p>
+  <p>Zo begon een van hen. Weken van tevoren waren ze thuis al bezig om dingen te maken voor de kerst. Slingers van papier, en van alles voor in de boom.</p>
+  <p class="zei">“Wij deden alles van papier maken.”</p>
+  <p>Er hingen vogeltjes in de boom. Een echte boom natuurlijk, kunstbomen waren er toen niet. En dan was er nog de pollepel.</p>
+  <p class="zei">“Wij deden van de pollepel nog wel kerststukjes maken.”</p>
+  <p>De pollepel ging aan de muur, met takken erbij. In de lepel kwam een kerststukje met een kaars.</p>
+
+  <figure class="breed">
+    <img src="img/kersttafel.webp" width="900" height="1008" loading="lazy" alt="Opa en oma aan een gedekte kersttafel met kaarsen, op de achtergrond de open haard en slingers met kerstballen">
+    <figcaption>opa en oma aan de kersttafel, december 2025</figcaption>
+  </figure>
+
+  <p>Ik vroeg hoe kerstavond er dan uitzag.</p>
+  <p class="zei">“Wij gingen op kerstavond vroeg naar bed.”</p>
+  <p>Vroeg naar bed, op kerstavond. Want daarna gingen ze er weer uit, met z'n allen naar de nachtmis.</p>
+  <p class="zei">“En dat duurde twee uur.”</p>
+  <p>Eén ging er eerder weg uit de mis. Die ging thuis de tafel dekken en biefstuk bakken. Biefstuk, midden in de nacht. Ik vroeg nog of dat dan om drie uur 's nachts was.</p>
+  <p class="zei">“Wij gingen dan om drie, vier uur zaten wij aan tafel.”</p>
+  <p>Precies zo zei ze het. En waarom biefstuk? Dat was geen deftige traditie. Dat was gewoon praktisch.</p>
+  <p class="zei">“Wij hadden geen ijskast.”</p>
+  <p>Vlees kon je niet goed bewaren, dus het moest dezelfde nacht nog op. “Die biefstuk is uit nood geboren,” zei een van de zussen.</p>
+  <p>Gebakken in roomboter, en dat was luxe met kerst. Vers gebakken brood erbij, en dan soppen.</p>
+  <p class="zei">“Daar komt het soppen vandaan.”</p>
+  <p>Een van de zussen doet het nog altijd zo. Elk jaar op kerstavond biefstuk, met wit brood dat ze zelf snijdt.</p>
+  <p>Naar bed gingen ze die nacht niet meer.</p>
+  <p class="zei">“We sliepen allemaal in de stoelen.”</p>
+
+  <figure class="smal rechts">
+    <img src="img/pannen.webp" width="1000" height="562" loading="lazy" alt="Vier pannen op het fornuis van oma met rode kool, sperziebonen en uitjes">
+    <figcaption>het fornuis van oma op kerstavond 2025</figcaption>
+  </figure>
+
+  <p>En dan was er konijn. Een heel konijn op tafel. Ik vroeg of dat hun eigen konijn was. Eén keer wel, en dat konijn had nog een naam ook.</p>
+  <p>Een van de zussen lust het trouwens tot op de dag van vandaag niet.</p>
+  <p class="zei">“Ik kan het heel goed klaarmaken. Voor iedereen. Maar ik zelf eet het niet.”</p>
+
+  <p class="ruim">Vorig jaar december zaten we bij opa en oma aan de kersttafel, en daar kwam het konijn weer voorbij.</p>
+  <p class="zei">“In onze tijd hadden we geen rollade, maar hadden we konijn.”</p>
+  <p>En wat er dan naast lag, dat stond vast.</p>
+  <p class="zei">“En bij dat konijn, daar moest altijd appelmoes bij.”</p>
+  <p>En peertjes, die hoorden er ook bij. Met aardappelpuree.</p>
+  <p>Bij oma is het nu rollade. Maar kijk even naar haar kerstbord van 2024. De appelmoes en het peertje liggen er nog steeds.</p>
+
+  <figure class="breed">
+    <img src="img/kerstbord.webp" width="900" height="1012" loading="lazy" alt="Kerstbord met rollade, appelmoes, een stoofpeertje, rode kool, sperziebonen met spek en aardappeltjes">
+    <figcaption>kerstavond 2024. rollade, rode kool, appelmoes en een stoofpeertje</figcaption>
+  </figure>
+
+  <p>Die stoofpeertjes heeft oma een keer met de hand uitgeschreven, op een blaadje uit een schrijfblok. Met port, kaneel en kruidnagel. Onderaan staat nog een PS.</p>
+
+  <figure class="smal">
+    <img src="img/handschrift-stoofpeertjes.webp" width="900" height="1200" loading="lazy" alt="Handgeschreven recept van oma op gelinieerd papier voor stoofpeertjes met port, met onderaan PS regelmatig overgieten">
+    <figcaption>oma's handschrift. “PS regelmatig overgieten”</figcaption>
+  </figure>
+
+  <p>Het verhaal van de nachtmis had ik thuis al eens gehoord, in december 2024. Toen ging het zo.</p>
+  <p class="zei">“Als we uit de nachtmis kwamen, dan hadden we altijd biefstuk.”</p>
+  <p class="zei">“En dan mochten we opblijven, maar we sliepen heel hard.”</p>
+  <p>“Maar helaas, de kerken zijn allemaal weg,” hoor je op die opname. Wat er overblijft is eten, een gedekte tafel en elkaar. Of zoals het toen gezegd werd.</p>
+  <p class="zei">“Gewoon gezellig kerst.”</p>
+  <p>Dit soort verhalen wil ik niet kwijtraken. Daarom film ik, en daarom komt dat kookboek er.</p>
+
+  <h2>Oma's boekje, alvast voor jou</h2>
+  <p>Tot het zover is heeft oma een boekje gemaakt met negen recepten zoals ze die thuis maakt. Haar appelmoes staat erin. Twee dingen heb je nodig, appels en kaneel.</p>
+
+  <figure class="breed">
+    <img src="img/boekje-op-tafel.webp" width="1000" height="1333" loading="lazy" alt="Het boekje Een cadeautje uit de keuken van oma op een houten tafel, met op de voorkant opa en oma in de keuken">
+    <figcaption>de voorkant. 24 bladzijden, je krijgt het als pdf</figcaption>
+  </figure>
+
+  <p>In haar eigen woorden, uit het briefje voorin.</p>
+  <p class="zei">“Het zijn geen ingewikkelde dingen, want ik hou van makkelijk, maar het moet natuurlijk wel lekker zijn!”</p>
+  <p>Dit staat erin.</p>
+  <ol class="lijst">
+    <li>Tomatensoep met groenten</li>
+    <li>Linzensoep</li>
+    <li>Spiegelei op brood</li>
+    <li>Prutselpanneke</li>
+    <li>Pasta met wijn <span class="hand">“Ivar vindt dit zo lekker dat ik wel eens de hele pan op tafel zet!”</span></li>
+    <li>Spruitjesstamppot met boomstammetjes</li>
+    <li>Andijviestamppot met rookworst <span class="hand">“Vergeet niet een 'kuuleke' te maken voor de jus!”</span></li>
+    <li>Zelfgemaakte appelmoes</li>
+    <li>Griesmeelpudding met kersen</li>
+  </ol>
+
+  <figure class="breed">
+    <img src="img/boekje-andijvie.webp" width="1200" height="848" loading="lazy" alt="Twee bladzijden uit het boekje met een foto van andijviestamppot met rookworst en het recept ernaast">
+    <figcaption>zo ziet een recept eruit. dit is de andijviestamppot, met kuuleke</figcaption>
+  </figure>
+
+  <h2 id="inschrijven">Wil je het boekje?</h2>
+  <p>Vul je mailadres in. Je krijgt eerst een mailtje om je adres te bevestigen, daarna komt het boekje. En als er nieuws is over het kookboek, hoor je het van mij.</p>
+  <form class="inschrijf" method="post" novalidate>
+    <label for="email-2">Je e-mailadres</label>
+    <div class="veld">
+      <input id="email-2" name="email_address" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="naam@voorbeeld.nl" aria-describedby="uitleg-2">
+      <button class="knop" type="submit">Stuur mij het boekje</button>
+    </div>
+    <p class="melding" role="status" aria-live="polite"></p>
+    <p class="klein" id="uitleg-2">Gratis. Je krijgt alleen mail over het kookboek en uitschrijven kan in elke mail. <a href="privacy.html">Privacy</a></p>
+  </form>
+
+  <h2>Nog een paar dingen die mensen vragen</h2>
+  <p><strong>Kost het iets?</strong> Het boekje is gratis. Wat het kookboek gaat kosten weet ik nog niet.</p>
+  <p><strong>Wanneer komt het kookboek?</strong> Dat weet ik ook nog niet. Zodra er een datum is, staat die in je mail.</p>
+  <p><strong>Hoe vaak mail je?</strong> Alleen als er echt nieuws is over het kookboek. Onderaan elke mail staat een link om je uit te schrijven.</p>
+  <p><strong>Wat doe je met mijn mailadres?</strong> Alleen om je te mailen over het kookboek. Het staat bij Kit, het programma waarmee ik de mails verstuur.</p>
+
+  <p class="groet">Groetjes, Ivar</p>
+  <p>En houdoe van opa en oma.</p>
+
+  <hr class="streep">
+  <p class="onder">Thuis bij Opa en Oma. Je vindt ons als @opa_en_oma op TikTok, Instagram, YouTube en Facebook.</p>
+</main>
 
 <script>
-  // Kit (ConvertKit) form-ID; te vinden in Kit onder Grow > Landing Pages & Forms > jouw formulier > Embed.
+  // Kit-formulier. Vul het formulier-ID in zodra het formulier in Kit bestaat.
+  // Leeg = voorbeeldmodus, er wordt niets verstuurd.
   const KIT_FORM_ID = "";
+  const KIT_URL = KIT_FORM_ID ? "https://app.kit.com/forms/" + KIT_FORM_ID + "/subscriptions" : "";
 
-  document.querySelectorAll("form.signup").forEach((form) => {
-    const input = form.querySelector("input");
-    const btn = form.querySelector("button");
-    const msg = form.querySelector(".msg");
-    const show = (cls, text) => { msg.className = "msg " + cls; msg.textContent = text; };
+  const formulieren = Array.from(document.querySelectorAll("form.inschrijf"));
 
-    form.addEventListener("submit", async (e) => {
+  function toonGelukt(form) {
+    const blok = document.createElement("div");
+    blok.className = "gelukt";
+    blok.setAttribute("role", "status");
+    blok.innerHTML = "<h3>Bijna klaar, kijk in je mail</h3><ol><li>Open de mail over oma's kookboek.</li><li>Klik op de knop om je inschrijving te bevestigen.</li><li>Dan krijg je het boekje meteen.</li></ol>";
+    form.replaceWith(blok);
+    blok.setAttribute("tabindex", "-1");
+    blok.focus({ preventScroll: true });
+  }
+
+  formulieren.forEach(function (form) {
+    if (KIT_URL) form.action = KIT_URL;   // werkt dan ook als het script niet laadt
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      if (!input.checkValidity()) { show("err", "Vul een geldig e-mailadres in."); input.focus(); return; }
-      if (!KIT_FORM_ID) { show("ok", "Testmodus: er is nog geen Kit-formulier gekoppeld."); return; }
-      btn.disabled = true;
+      const veld = form.querySelector("input");
+      const melding = form.querySelector(".melding");
+      const knop = form.querySelector("button");
+      veld.removeAttribute("aria-invalid");
+      if (!veld.value.trim() || !veld.checkValidity()) {
+        melding.textContent = "Vul een geldig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.";
+        veld.setAttribute("aria-invalid", "true");
+        veld.focus();
+        return;
+      }
+      if (!KIT_URL) {
+        melding.textContent = "Inschrijven kan binnenkort. Deze pagina is nog een voorbeeld.";
+        return;
+      }
+      knop.disabled = true;
+      melding.textContent = "Even geduld...";
       try {
-        const res = await fetch(`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: new FormData(form),
-        });
-        if (!res.ok) throw new Error(res.status);
-        form.querySelector(".row").style.display = "none";
-        form.querySelector(".fine").style.display = "none";
-        show("ok", "Bijna klaar! Open je mail en bevestig je adres. Dan sta je op de lijst en sturen we je meteen oma's recepten.");
-      } catch {
-        show("err", "Dat ging mis. Probeer het nog eens, of mail ons even.");
-      } finally {
-        btn.disabled = false;
+        const body = new FormData();
+        body.append("email_address", veld.value.trim());
+        const r = await fetch(KIT_URL, { method: "POST", body: body, headers: { "Accept": "application/json" } });
+        if (!r.ok) throw new Error("status " + r.status);
+        formulieren.forEach(function (f) { if (f !== form && f.isConnected) toonGelukt(f); });
+        toonGelukt(form);
+      } catch (err) {
+        knop.disabled = false;
+        if (err instanceof TypeError && navigator.onLine) { form.submit(); return; }  // browser blokkeert fetch: gewoon versturen
+        melding.textContent = "Dat ging niet goed. Probeer het zo nog eens.";
       }
     });
   });
