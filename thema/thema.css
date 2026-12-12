@@ -62,7 +62,7 @@ html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wis
 
 /* ---------- poppetje per sectie: staat met de voeten op de eerste rij kaarten ---------- */
 #cijfers .kpis,#totaal .kpis,#opbouw .delen,#kijkers .dgrid,#vervolg .vkaarten,#reacties>.uit,#reacties>.rcs{position:relative}
-#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{content:"";position:absolute;right:10px;bottom:100%;margin-bottom:-2px;width:124px;height:76px;background:right bottom/contain no-repeat;pointer-events:none;z-index:2}
+#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{content:"";position:absolute;right:10px;bottom:100%;margin-bottom:-2px;width:124px;height:var(--ph,76px);background:right bottom/contain no-repeat;pointer-events:none;z-index:2}
 #cijfers .kpis::before{background-image:url(pop/juichen.png)}
 #totaal .kpis::before{background-image:url(pop/vergrootglas.png)}
 #opbouw .delen::before{background-image:url(pop/filmen.png)}
@@ -73,12 +73,12 @@ html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wis
 #reacties>.sub+.uit:has(>.ut:only-child)::before{content:none}
 /* op de reacties is boven de kaarten alleen een tussenkop, dus een maatje kleiner */
 /* Ivar 11-12: poppetjes even groot. Hoogte per plaatje zo dat opa overal ~62px is (hartjes/bord erboven tellen niet mee) */
-#cijfers .kpis::before{height:74px}
-#totaal .kpis::before{height:64px}
-#opbouw .delen::before{height:70px}
-#kijkers .dgrid::before{height:76px}
-#vervolg .vkaarten::before{height:63px}
-#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{height:84px}
+#cijfers .kpis::before{--ph:74px}
+#totaal .kpis::before{--ph:64px}
+#opbouw .delen::before{--ph:70px}
+#kijkers .dgrid::before{--ph:76px}
+#vervolg .vkaarten::before{--ph:63px}
+#reacties>.sub+.uit::before,#reacties>.rcs:has(+.uit)::before,#reacties:has(>.sub+.uit>.ut:only-child)>.rcs::before{--ph:84px}
 #kijkers .dgrid::before{margin-bottom:-1px}
 #reacties:has(>.sub+.uit>.ut:only-child)>.themas+h3{margin-top:38px}
 /* ruimte rechts boven de kaarten, zodat het poppetje nooit over tekst staat */
@@ -90,7 +90,7 @@ html.thema-wissel,html.thema-wissel *,html.thema-wissel *::before,html.thema-wis
 html.donker :is(.kpi:not(.groot),.dgrid,.ut,.rc,.rk,.sk2){border-top-color:rgba(226,140,84,.7)}
 html.donker .deel:not(.nu){border-top-color:rgba(226,140,84,.7)}
 html.donker #reacties .rcs+.uit .ut{border-top-color:transparent}
-@media (max-width:700px){#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs::before{width:124px;right:6px;zoom:.68}.sec>h2:first-child{min-height:44px;padding-right:86px}.sk,#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:86px}}
+@media (max-width:700px){#cijfers .kpis::before,#totaal .kpis::before,#opbouw .delen::before,#kijkers .dgrid::before,#vervolg .vkaarten::before,#reacties>.sub+.uit::before,#reacties>.rcs::before{width:84px;height:calc(var(--ph,76px)*.68)!important;right:6px}.sec>h2:first-child{min-height:44px;padding-right:86px}.sk,#cijfers>.sub,#totaal>.sub,#kijkers>.sub,#reacties>.sub{padding-right:86px}}
 
 /* ================= LICHT (wit-bruin) ================= */
 :where(html:not(.donker)) body{background:var(--bg);color:var(--text)}
@@ -184,3 +184,6 @@ html.donker #reacties .rcs+.uit .ut{border-top-color:transparent}
 :where(html:not(.donker)) .kpi:not(.groot),:where(html:not(.donker)) .deel,:where(html:not(.donker)) .dgrid,:where(html:not(.donker)) .ut,:where(html:not(.donker)) .rc,:where(html:not(.donker)) .rk,:where(html:not(.donker)) .sk2{border-top:3px solid var(--kaartrand)}
 :where(html:not(.donker)) .deel.nu{border-top-color:var(--c)}
 :where(html:not(.donker)) #reacties .rcs+.uit .ut{border-top:0}
+
+/* Ivar 12-12: in kolommen begon de rechterkolom lager, poppetje zweefde; kaarten bovenaan gelijk */
+.rcs>.rc{display:inline-block;width:100%;vertical-align:top}
