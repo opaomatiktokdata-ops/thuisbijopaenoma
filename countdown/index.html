@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftellen · Opa &amp; Oma</title>
+<style>
+@font-face{font-family:"Euclid Circular A";src:url("../timer/assets/fonts/EuclidCircularASemiBold.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Euclid Circular A";src:url("../timer/assets/fonts/EuclidCircularASemiBold.woff2") format("woff2");font-weight:600;font-display:block}
+
+/* hour colours, animatable so a new hour fades in instead of jumping */
+@property --a{syntax:"<color>";inherits:true;initial-value:#3a5faf}
+@property --b{syntax:"<color>";inherits:true;initial-value:#5a2a8c}
+@property --c{syntax:"<color>";inherits:true;initial-value:#0f6b5c}
+@property --m0{syntax:"<color>";inherits:true;initial-value:#fbf0d6}
+@property --m1{syntax:"<color>";inherits:true;initial-value:#e2d0a6}
+@property --m2{syntax:"<color>";inherits:true;initial-value:#a88c58}
+@property --m3{syntax:"<color>";inherits:true;initial-value:#2f2617}
+@keyframes metaal{ /* slow drift of the digit metal: gold, bronze, gold, silver, stainless steel, back to gold */
+  0%,100%{--m0:#fbf0d6;--m1:#e2d0a6;--m2:#a88c58;--m3:#2f2617}
+  20%{--m0:#f8e9d4;--m1:#dcc19f;--m2:#a17b55;--m3:#2f2117}
+  40%{--m0:#fbefd2;--m1:#e6d2a0;--m2:#ad8f52;--m3:#302614}
+  62%{--m0:#f4f4f2;--m1:#d6d7d8;--m2:#9c9ea2;--m3:#26272a}
+  82%{--m0:#eef3f6;--m1:#cdd5db;--m2:#8b959d;--m3:#22272c}}
+@property --d{syntax:"<color>";inherits:true;initial-value:#b8862b}
+
+:root{color-scheme:dark;--bg:#030305;--goud:196,184,160;--adem:1;
+  --font:"Euclid Circular A",-apple-system,BlinkMacSystemFont,sans-serif;
+  transition:--a 3s ease,--b 3s ease,--c 3s ease,--d 3s ease;
+  animation:metaal 2400s ease-in-out infinite}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{margin:0;height:100%;overflow:hidden;color:rgb(var(--goud));font-family:var(--font);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;cursor:default}
+body.idle{cursor:none}
+
+/* background = one WebGL canvas (script at the bottom): the breathing gradient balls + vignette are computed in float
+   per device pixel and dithered BEFORE they become 8-bit, so there is nothing left that can band */
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-2;pointer-events:none}
+
+/* time: one layer per shown time = shadow + glass (backdrop refraction) + specular highlights */
+main{position:fixed;inset:0;display:grid;place-items:center}
+.klok{display:grid;justify-items:center}
+.tijd{position:relative}
+.laag{position:absolute}
+.laag>*{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity var(--fd,1s) ease,filter 4s ease}
+.laag.snap>*{transition:none!important}
+.laag .glas{-webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.6);backdrop-filter:var(--lens,blur(7px) saturate(1.9) brightness(1.6));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--m1) 26%,transparent),color-mix(in srgb,var(--m3) 36%,transparent) 44%,color-mix(in srgb,var(--m2) 26%,transparent) 52%,color-mix(in srgb,var(--m3) 40%,transparent) 100%)}
+body.paused .laag .onder{opacity:.5}
+body.paused .laag .glas{opacity:.46}
+body.paused .laag .glans{opacity:.4}
+.laag.weg>*{opacity:0!important}
+body.uurslag .laag .glans{filter:brightness(1.6) drop-shadow(0 0 1.2vw rgba(241,208,138,.45))}
+
+.status{display:flex;align-items:center;gap:1.5em;height:1em;margin-top:6vh;
+  font:500 calc(clamp(11px,1vw * var(--bz,1),16px) / var(--bz,1))/1 var(--font);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:rgba(var(--goud),.58);white-space:nowrap}
+
+.logo{position:fixed;left:2.6vw;top:2.6vw;height:calc(clamp(16px,1.7vw * var(--bz,1),28px) / var(--bz,1));aspect-ratio:var(--lr,3.6);opacity:.7;background:linear-gradient(160deg,#ece4d4,#a89e8c 50%,#cfc6b4);-webkit-mask:url(../timer/assets/logo-wit.svg) left center/contain no-repeat;mask:url(../timer/assets/logo-wit.svg) left center/contain no-repeat}
+.hint{position:fixed;left:0;right:0;bottom:2.6vw;text-align:center;font:500 calc(clamp(11px,.9vw * var(--bz,1),14px) / var(--bz,1))/1.6 var(--font);color:rgba(var(--goud),.5);letter-spacing:.1em;transition:opacity .8s}
+.hint kbd{font:inherit;border:calc(1px / var(--bz,1)) solid rgba(var(--goud),.3);border-radius:calc(5px / var(--bz,1));padding:calc(1px / var(--bz,1)) calc(7px / var(--bz,1));margin:0 calc(3px / var(--bz,1))}
+body:not(.paused) .hint{opacity:0} /* key hints only while paused */
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){:root{--adem:.4}}
+</style>
+</head>
+<body class="paused">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="logo" role="img" aria-label="Opa &amp; Oma"></div>
+
+<svg id="defs" aria-hidden="true"><defs>
+  <!-- contact shadow around the glass (outside the shape only) -->
+  <filter id="sch" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.8"/><feOffset dy="3" result="s"/>
+    <feComponentTransfer in="s"><feFuncA type="linear" slope=".6"/></feComponentTransfer>
+    <feComposite operator="out" in2="SourceAlpha"/>
+  </filter>
+  <!-- convex volume: soft inner shade on the far side, warm reflected light on the lower rim -->
+  <filter id="binnen" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dx="-2" dy="-2.6" result="o"/>
+    <feComposite in="SourceAlpha" in2="o" operator="out"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+  </filter>
+  <filter id="spec" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.7" result="bol"/>
+    <feSpecularLighting in="bol" surfaceScale="11" specularConstant=".7" specularExponent="12" style="lighting-color:var(--m0)"><feDistantLight azimuth="55" elevation="38"/></feSpecularLighting>
+    <feGaussianBlur stdDeviation=".9"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="zacht" filterUnits="userSpaceOnUse" x="-120" y="-40" width="900" height="190"><feGaussianBlur stdDeviation="1.05"/></filter>
+  <linearGradient id="rand" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="100">
+    <stop offset="0" style="stop-color:var(--m0)" stop-opacity=".72"/><stop offset=".45" style="stop-color:var(--m2)" stop-opacity=".13"/><stop offset="1" style="stop-color:var(--m1)" stop-opacity=".47"/>
+  </linearGradient>
+  <linearGradient id="metaal" gradientUnits="userSpaceOnUse" x1="0" y1="-2" x2="8" y2="102">
+    <stop offset="0" style="stop-color:var(--m1)"/><stop offset=".18" style="stop-color:var(--m3)"/><stop offset=".42" style="stop-color:var(--m2)"/><stop offset=".5" style="stop-color:var(--m0)"/>
+    <stop offset=".58" style="stop-color:color-mix(in srgb,var(--m3),var(--m2) 18%)"/><stop offset=".8" style="stop-color:color-mix(in srgb,var(--m1),var(--m2) 35%)"/><stop offset="1" style="stop-color:var(--m3)"/>
+  </linearGradient>
+  <linearGradient id="lijf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+    <stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
+  </linearGradient>
+</defs></svg>
+
+<main>
+  <div class="klok">
+    <div class="tijd" id="tijd"></div>
+    <div class="status" id="status">ready to start</div>
+  </div>
+</main>
+
+<div class="hint"><kbd>spatie</kbd> start / pauze &nbsp;·&nbsp; <kbd>↑↓</kbd> 1 min, <kbd>⇧</kbd> 10 min &nbsp;·&nbsp; <kbd>R</kbd> opnieuw &nbsp;·&nbsp; <kbd>F</kbd> volledig scherm</div>
+
+<script>
+// One palette per hour (colours from the Nutricia breakdown + extras). Hour 0 = first palette, then cycles.
+const PAL = [ // night jewel tones, one set per hour; all at equal colour strength (OKLCH chroma .135, lightness .50; yellows lighter to stay gold, teals at their max at L .56)
+  ["#3a5faf","#724da2","#0c8774","#b5820f"], // sapphire / amethyst / emerald / gold
+  ["#9f3b58","#b5820f","#6851a8","#3a5faf"], // ruby + gold
+  ["#0c8774","#0b7bba","#0c8774","#ac860f"], // deep emerald
+  ["#6b50a7","#963e76","#3a5faf","#b0840d"], // midnight violet
+  ["#2663ae","#0c7bba","#0d829a","#b3830f"], // ocean night
+  ["#ba790e","#9f3b58","#5059af","#b2830f"], // cognac
+  ["#6851a8","#3a5faf","#824694","#0c8774"], // aurora
+  ["#a13b4c","#a55108","#794a9d","#b5820f"], // bordeaux
+];
+// ---- seven-segment geometry (units: one digit = 60 x 100) ----
+const T=15.5,G=3.4,P=20,TAN=0,NS="http://www.w3.org/2000/svg";
+// segments like an LED timer: long bars with pointed ends (hexagon), crisp machined shape
+const hz=(x1,x2,y,r=T/2)=>[[x1,y],[x1+r,y-r],[x2-r,y-r],[x2,y],[x2-r,y+r],[x1+r,y+r]];
+const vt=(x,y1,y2,r=T/2)=>[[x,y1],[x+r,y1+r],[x+r,y2-r],[x,y2],[x-r,y2-r],[x-r,y1+r]];
+const SEG={a:hz(5+G,55-G,5),b:vt(55,5+G,50-G),c:vt(55,50+G,95-G),d:hz(5+G,55-G,95),e:vt(5,50+G,95-G),f:vt(5,5+G,50-G),g:hz(5+G,55-G,50)};
+// highlight: a thin chrome streak on the light side (top / left) of every bar
+const TOP=5-T/2,BOT=95+T/2; // outer edge of the top/bottom bars
+const span=(k,on)=>"bf".includes(k)?[on.includes("a")?5+G:TOP,50-G]:[50+G,on.includes("d")?95-G:BOT];
+const seg=(k,on)=>"adg".includes(k)||!on?SEG[k]:vt("bc".includes(k)?55:5,...span(k,on));
+const hl=(k,on)=>{const h="adg".includes(k),y={a:5,d:95,g:50}[k],x="bc".includes(k)?55:5,v=span(k,on);
+  return h?hz(5+G+4.2,55-G-4.2,y-3.2,1.35):vt(x-3.2,v[0]+4.2,v[1]-4.2,1.35)};
+const MAP=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
+const dot=(x,y,r=5.6)=>[[x+5-r,y+5-r],[x+5+r,y+5-r],[x+5+r,y+5+r],[x+5-r,y+5+r]];
+// slight G2-style continuous corners: each corner becomes a cubic that eases out of both edges (no circular arc kink)
+const sm=(Q,r=.9)=>{const n=Q.length,o=[];for(let i=0;i<n;i++){const v=Q[i],a=Q[(i+n-1)%n],b=Q[(i+1)%n];
+  const la=Math.hypot(a[0]-v[0],a[1]-v[1]),lb=Math.hypot(b[0]-v[0],b[1]-v[1]),d=Math.min(r*1.7,la/2.2,lb/2.2);
+  const ua=[(a[0]-v[0])/la,(a[1]-v[1])/la],ub=[(b[0]-v[0])/lb,(b[1]-v[1])/lb];
+  const p0=[v[0]+ua[0]*d,v[1]+ua[1]*d],p3=[v[0]+ub[0]*d,v[1]+ub[1]*d],p1=[v[0]+ua[0]*d*.3,v[1]+ua[1]*d*.3],p2=[v[0]+ub[0]*d*.3,v[1]+ub[1]*d*.3];
+  for(let j=0;j<=8;j++){const t=j/8,m=1-t;o.push([m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0],m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]])}}return o};
+const sk=([x,y])=>[x+(50-y)*TAN,y]; // TAN=0: upright
+function layout(hs,ms){
+  const slots=[];let x=0;
+  const put=str=>[...str].forEach((ch,i)=>{if(i)x+=20;const M=MAP[+ch],nauw=ch==="1",o=x+(nauw?-45:0),S={ch,o,lit:[],glim:[]}; // a 1 gets a narrow slot so it sits tight against both neighbours
+    for(const k in SEG){if(!M.includes(k))continue;
+    S.lit.push(sm(seg(k,M)).map(([px,py])=>sk([px+o,py])));S.glim.push(hl(k,M).map(([px,py])=>sk([px+o,py])))}slots.push(S);x+=nauw?15:60});
+  put(hs);x+=14;slots.push({ch:":",o:x,lit:[sm(dot(x+1,26)).map(sk),sm(dot(x+1,64)).map(sk)],glim:[hz(x+2.2,x+8.2,27.6,1.2).map(sk),hz(x+2.2,x+8.2,65.6,1.2).map(sk)]});x+=12+14;put(ms);
+  return {slots,lit:slots.flatMap(S=>S.lit),glim:slots.flatMap(S=>S.glim),W:x};
+}
+const pts=s=>s.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join(" ");
+const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+// ---- liquid glass: displacement map from the digit shapes -> SVG filter used as backdrop-filter ----
+// Chrome renders backdrop-filter:url(); elsewhere the CSS fallback (blur + saturate) stays.
+const LENS = CSS.supports("backdrop-filter","url(#x)") && /Chrom(e|ium)\//.test(navigator.userAgent) && !new URLSearchParams(location.search).has("geenlens");
+let nr=0;
+function lensMap(g,w,h){
+  const s=Math.min(1,1000/w),cw=Math.max(2,Math.round(w*s)),ch=Math.max(2,Math.round(h*s)),n=cw*ch;
+  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const cx=cv.getContext("2d",{willReadFrequently:true});
+  const kx=cw/(g.W+2*P),ky=ch/(100+2*P);cx.fillStyle="#fff";
+  g.lit.forEach(sh=>{cx.beginPath();sh.forEach(([x,y],i)=>cx[i?"lineTo":"moveTo"]((x+P)*kx,(y+P)*ky));cx.closePath();cx.fill()});
+  const im=cx.getImageData(0,0,cw,ch),d=im.data;let A=new Float32Array(n),B=new Float32Array(n);
+  for(let i=0;i<n;i++)A[i]=d[i*4+3]/255;
+  // height field = blurred shape (3 box passes ~ gaussian); its slope is the lens bevel
+  const r=Math.max(1,Math.round(3.3*kx));
+  const pass=(src,dst,len,cnt,step,stride)=>{for(let l=0;l<cnt;l++){const o=l*stride;let acc=0;
+    for(let i=-r;i<=r;i++)acc+=src[o+Math.min(len-1,Math.max(0,i))*step];
+    for(let i=0;i<len;i++){dst[o+i*step]=acc/(2*r+1);acc+=src[o+Math.min(len-1,i+r+1)*step]-src[o+Math.max(0,i-r)*step]}}};
+  for(let k=0;k<3;k++){pass(A,B,cw,ch,1,cw);pass(B,A,ch,cw,cw,1)}
+  const gx=new Float32Array(n),gy=new Float32Array(n);let mx=1e-6;
+  for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){const i=y*cw+x;gx[i]=A[i+1]-A[i-1];gy[i]=A[i+cw]-A[i-cw];const m=Math.hypot(gx[i],gy[i]);if(m>mx)mx=m}
+  for(let i=0;i<n;i++){ // slope points inward (towards the glass body): the rim pulls the background in like a convex lens
+    d[i*4]=128+127*Math.max(-1,Math.min(1,gx[i]/mx));d[i*4+1]=128+127*Math.max(-1,Math.min(1,gy[i]/mx));d[i*4+2]=128;d[i*4+3]=255}
+  cx.putImageData(im,0,0);return cv.toDataURL("image/png");
+}
+function lensFilter(g,w,h,u){
+  const id="lens"+(++nr),f=mk("filter",{id,x:0,y:0,width:w,height:h,filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse","color-interpolation-filters":"sRGB"});
+  const img=mk("feImage",{x:0,y:0,width:w,height:h,preserveAspectRatio:"none",result:"kaart"}),url=lensMap(g,w,h);
+  img.setAttribute("href",url);img.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",url);f.appendChild(img);
+  f.appendChild(mk("feGaussianBlur",{in:"SourceGraphic",stdDeviation:(u*.38).toFixed(2),result:"mat"})); // subtle frosted body
+  const S=u*44; // bend strength in px; red bends more than blue = chromatic fringe on the rims
+  [["r",1.16,"1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],["g",1,"0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],["b",.84,"0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"]].forEach(([c,k,m])=>{
+    f.appendChild(mk("feDisplacementMap",{in:"mat",in2:"kaart",scale:(S*k).toFixed(1),xChannelSelector:"R",yChannelSelector:"G",result:"d"+c}));
+    f.appendChild(mk("feColorMatrix",{in:"d"+c,type:"matrix",values:m,result:c}))});
+  f.appendChild(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}));
+  f.appendChild(mk("feBlend",{in:"rg",in2:"b",mode:"screen",result:"rgb"}));
+  f.appendChild(mk("feColorMatrix",{in:"rgb",type:"saturate",values:".75",result:"vol"}));
+  const ct=mk("feComponentTransfer",{in:"vol"}); // lift: glass gathers light, keeps digits readable on dark areas
+  ["R","G","B"].forEach(c=>ct.appendChild(mk("feFunc"+c,{type:"linear",slope:"1.18",intercept:".045"})));f.appendChild(ct);
+  document.querySelector("#defs defs").appendChild(f);return id;
+}
+function makeLayer(g,u){
+  const w=Math.round((g.W+2*P)*u),h=Math.round((100+2*P)*u),kx=w/(g.W+2*P),ky=h/(100+2*P);
+  const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-P*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
+  const vb=`${-P} ${-P} ${g.W+2*P} ${100+2*P}`,poly=(arr,a)=>arr.map(s=>`<polygon points="${pts(s)}" ${a||""}/>`).join("");
+  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"}),glas=document.createElement("div"),glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
+  glas.className="glas";
+  if(LENS){L.dataset.f=lensFilter(g,w,h,u);glas.style.setProperty("--lens",`url(#${L.dataset.f})`)}
+  // paint(keep): draw only the slots in keep (the lens map always holds all of them, so a subset looks identical)
+  L._paint=keep=>{const sel=keep?g.slots.filter((S,i)=>keep.has(i)):g.slots,lit=sel.flatMap(S=>S.lit),glim=sel.flatMap(S=>S.glim);
+    onder.innerHTML=`<g filter="url(#sch)">${poly(lit)}</g>`;
+    const clip=lit.length?"path('"+lit.map(s=>"M"+s.map(([x,y])=>((x+P)*kx).toFixed(2)+" "+((y+P)*ky).toFixed(2)).join("L")+"Z").join("")+"')":"path('M0 0Z')";
+    glas.style.clipPath=clip;glas.style.webkitClipPath=clip;
+    glans.innerHTML=`<g filter="url(#binnen)">${poly(lit)}</g><g filter="url(#spec)">${poly(lit)}</g><g fill="#fff" fill-opacity=".72" filter="url(#zacht)">${poly(glim)}</g><g fill="url(#metaal)" style="mix-blend-mode:overlay" opacity=".85">${poly(lit)}</g><g fill="url(#lijf)" stroke="url(#rand)" stroke-width=".5" stroke-linejoin="miter">${poly(lit)}</g>`};
+  L._paint();L.append(onder,glas,glans);return L;
+}
+const drop=L=>{if(L.dataset.f){const f=document.getElementById(L.dataset.f);if(f)f.remove()}L.remove()};
+let shown=null,shownG=null,shownU=0;
+function show(hs,ms,instant){
+  if(morph){stopMorph();instant=true}
+  const g=layout(hs,ms),t=$("tijd"),pg=shownG,pu=shownU;
+  let u=Math.min(innerHeight*.40,innerWidth*.22)/100*zoomF();if(g.W*u>innerWidth*.97)u=innerWidth*.97/g.W;
+  const old=[...t.querySelectorAll(".laag")];shown=[hs,ms];shownG=g;shownU=u;
+  // a changed digit melts into a soft blob and reflows into the new one (barbapapa)
+  if(!instant&&old.length===1&&pg&&pg.slots.length===g.slots.length&&pu===u&&!matchMedia("(prefers-reduced-motion: reduce)").matches)return morphTo(old[0],pg,g,u);
+  t.style.width=g.W*u+"px";t.style.height=100*u+"px";
+  const L=makeLayer(g,u);
+  if(instant||!old.length){old.forEach(drop);t.prepend(L);return}
+  // new minute: the new glass fades in over the old one (soft, never a hard jump); wait until the lens map is decoded
+  L.classList.add("weg");t.prepend(L);
+  setTimeout(()=>{L.classList.remove("weg");old.forEach(o=>{o.classList.add("weg");setTimeout(()=>drop(o),1300)})},450);
+}
+
+// ---- barbapapa morph ----
+// Changed digits are drawn as a signed distance field: every segment is a polygon SDF, the segments of one digit are
+// joined with a smooth union whose radius swells mid-transition, so the digit goes soft and bubbly, segments retract
+// into / sprout out of their neighbours, then it sharpens back into the crisp glass digit. Contour = marching squares.
+const JOINT={a:[[5,5],[55,5]],b:[[55,5],[55,50]],c:[[55,50],[55,95]],d:[[5,95],[55,95]],e:[[5,50],[5,95]],f:[[5,5],[5,50]],g:[[5,50],[55,50]]};
+const anchor=(k,...sets)=>{for(const set of sets){const e=JOINT[k].find(p=>[...set].some(q=>q!==k&&JOINT[q].some(r=>r[0]===p[0]&&r[1]===p[1])));if(e)return e}
+  const [a,b]=JOINT[k];return [(a[0]+b[0])/2,(a[1]+b[1])/2]};
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,win=(p,a,b)=>ease(Math.min(1,Math.max(0,(p-a)/(b-a))));
+function sdPoly(V,x,y){let d=(x-V[0][0])**2+(y-V[0][1])**2,s=1;
+  for(let i=0,j=V.length-1;i<V.length;j=i,i++){const ex=V[j][0]-V[i][0],ey=V[j][1]-V[i][1],wx=x-V[i][0],wy=y-V[i][1],ee=ex*ex+ey*ey;
+    const h=ee?Math.max(0,Math.min(1,(wx*ex+wy*ey)/ee)):0,bx=wx-ex*h,by=wy-ey*h;d=Math.min(d,bx*bx+by*by);
+    const c1=y>=V[i][1],c2=y<V[j][1],c3=ex*wy>ey*wx;if((c1&&c2&&c3)||(!c1&&!c2&&!c3))s=-s}
+  return s*Math.sqrt(d)}
+function slotShapes(a,b,p,dx){ // [[polygon, extra offset]] for one slot at progress p
+  const e=ease(p),o=a.o+dx+(b.o-a.o-dx)*e,mv=V=>V.map(([x,y])=>[x+o,y]);
+  if(b.ch===":")return [[mv(dot(1,26)),0],[mv(dot(1,64)),0]];
+  const Mo=MAP[+a.ch],Mn=MAP[+b.ch],both=new Set([...Mo].filter(c=>Mn.includes(c))),out=[];
+  for(const k in SEG){const io=Mo.includes(k),inn=Mn.includes(k);if(!io&&!inn)continue;
+    if(io&&inn){const A=seg(k,Mo),B=seg(k,Mn);out.push([mv(A.map((q,i)=>[q[0]+(B[i][0]-q[0])*e,q[1]+(B[i][1]-q[1])*e])),0]);continue}
+    const g=inn?win(p,.2,.88):1-win(p,.04,.62),an=inn?anchor(k,both,new Set(Mo)):anchor(k,both,new Set(Mn)),V=seg(k,inn?Mn:Mo);
+    out.push([mv(V.map(q=>[an[0]+(q[0]-an[0])*g,an[1]+(q[1]-an[1])*g])),(1-g)*7])}
+  return out}
+function field(groups,box,k,inf,wob,tm){
+  const {x0,y0,nx,ny}=box,M=k+inf+5,F=new Float32Array(nx*ny).fill(M),S=new Float32Array(nx*ny).fill(M);
+  for(const grp of groups){let gi0=nx,gi1=0,gj0=ny,gj1=0;
+    for(const [V,off] of grp){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const [x,y] of V){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}
+      const i0=Math.max(0,Math.floor(a-M-x0)),i1=Math.min(nx-1,Math.ceil(b+M-x0)),j0=Math.max(0,Math.floor(c-M-y0)),j1=Math.min(ny-1,Math.ceil(d+M-y0));
+      gi0=Math.min(gi0,i0);gi1=Math.max(gi1,i1);gj0=Math.min(gj0,j0);gj1=Math.max(gj1,j1);
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*nx+i,dv=sdPoly(V,x0+i,y0+j)+off,f=S[q],h=Math.max(k-Math.abs(f-dv),0)/k;S[q]=Math.min(f,dv)-h*h*k/4}}
+    for(let j=gj0;j<=gj1;j++)for(let i=gi0;i<=gi1;i++){const q=j*nx+i;if(S[q]<F[q])F[q]=S[q];S[q]=M}} // slots never fuse with each other
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i;if(F[q]<M-.01){const x=x0+i,y=y0+j;F[q]-=inf+wob*Math.sin(x*.17+tm*5.3)*Math.cos(y*.12-tm*4.1)}}
+  return F}
+function contours(F,box){const {x0,y0,nx,ny}=box,pt=new Map(),nb=new Map();
+  const link=(a,b)=>{(nb.get(a)||nb.set(a,[]).get(a)).push(b);(nb.get(b)||nb.set(b,[]).get(b)).push(a)};
+  const H=(i,j)=>{const key=(j*nx+i)*2;if(!pt.has(key)){const a=F[j*nx+i],t=a/(a-F[j*nx+i+1]);pt.set(key,[x0+i+t,y0+j])}return key};
+  const Vt=(i,j)=>{const key=(j*nx+i)*2+1;if(!pt.has(key)){const a=F[j*nx+i],t=a/(a-F[(j+1)*nx+i]);pt.set(key,[x0+i,y0+j+t])}return key};
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const a=F[j*nx+i],b=F[j*nx+i+1],c=F[(j+1)*nx+i+1],d=F[(j+1)*nx+i],m=(a<0)|(b<0)<<1|(c<0)<<2|(d<0)<<3;if(!m||m===15)continue;
+    const T=()=>H(i,j),R=()=>Vt(i+1,j),B=()=>H(i,j+1),L=()=>Vt(i,j);
+    switch(m){case 1:case 14:link(L(),T());break;case 2:case 13:link(T(),R());break;case 3:case 12:link(L(),R());break;
+      case 4:case 11:link(R(),B());break;case 6:case 9:link(T(),B());break;case 7:case 8:link(L(),B());break;
+      default:if((m===5)===((a+b+c+d)/4<0)){link(L(),B());link(T(),R())}else{link(L(),T());link(R(),B())}}}
+  const seen=new Set(),loops=[];
+  for(const s0 of nb.keys()){if(seen.has(s0))continue;const loop=[];let prev=-1,cur=s0;
+    while(cur!==undefined&&!seen.has(cur)){seen.add(cur);loop.push(pt.get(cur));const n=nb.get(cur),nx2=n[0]!==prev?n[0]:n[1];prev=cur;cur=nx2}
+    if(loop.length>2)loops.push(loop)}
+  return loops}
+function liveLayer(W,u){const PL=70,w=(W+2*PL)*u,h=(100+2*P)*u,vb=`${-PL} ${-P} ${W+2*PL} ${100+2*P}`;
+  const L=document.createElement("div");L.className="laag";L.style.cssText=`left:${-PL*u}px;top:${-P*u}px;width:${w}px;height:${h}px`;
+  const onder=mk("svg",{class:"onder",viewBox:vb,preserveAspectRatio:"none"}),glas=document.createElement("div"),glans=mk("svg",{class:"glans",viewBox:vb,preserveAspectRatio:"none"});
+  glas.className="glas";onder.innerHTML=`<path filter="url(#sch)" fill-rule="evenodd"/>`;
+  glans.innerHTML=`<path filter="url(#binnen)" fill-rule="evenodd"/><path filter="url(#spec)" fill-rule="evenodd"/><path fill="url(#metaal)" fill-rule="evenodd" style="mix-blend-mode:overlay" opacity=".85"/><path fill="url(#lijf)" fill-rule="evenodd" stroke="url(#rand)" stroke-width=".5"/>`;
+  const paths=[...onder.children,...glans.children];L.append(onder,glas,glans);
+  L._box={x0:-PL,y0:-P,nx:W+2*PL+1|0,ny:100+2*P+1};
+  L._set=loops=>{const d=loops.map(l=>"M"+l.map(p=>p[0].toFixed(2)+" "+p[1].toFixed(2)).join("L")+"Z").join("")||"M0 0Z";paths.forEach(e=>e.setAttribute("d",d));
+    const c=`path(evenodd,'${loops.map(l=>"M"+l.map(p=>((p[0]+PL)*u).toFixed(1)+" "+((p[1]+P)*u).toFixed(1)).join("L")+"Z").join("")||"M0 0Z"}')`;glas.style.clipPath=c;glas.style.webkitClipPath=c};
+  return L}
+let morph=null;
+function stopMorph(){if(!morph)return;cancelAnimationFrame(morph.raf);morph.to.forEach(clearTimeout);morph=null}
+const snapIn=(L,on)=>{L.classList.add("snap");L.classList.toggle("weg",!on);L.offsetWidth;L.classList.remove("snap")};
+const fade=(L,on,s)=>{L.style.setProperty("--fd",s+"s");L.classList.toggle("weg",!on)};
+function morphTo(old,ga,gb,u){
+  const t=$("tijd"),dx=(gb.W-ga.W)/2,moving=new Set(),stay=new Set();
+  gb.slots.forEach((b,i)=>{const a=ga.slots[i];(a.ch!==b.ch||Math.abs(a.o+dx-b.o)>.01?moving:stay).add(i)});
+  const N=makeLayer(gb,u),N2=makeLayer(gb,u),V=liveLayer(gb.W,u);N2._paint(moving);
+  [N,N2,V].forEach(L=>{snapIn(L,false);t.prepend(L)});
+  const DUR=2300,m=morph={raf:0,to:[]};
+  const done=()=>{if(morph!==m)return;snapIn(N,true);N._paint();[old,N2,V].forEach(drop);morph=null};
+  m.to.push(setTimeout(()=>{ // lens maps decoded: swap the still digits to the new glass, start melting the changed ones
+    t.style.width=gb.W*u+"px";old.style.left=(-P+dx)*u+"px";
+    N._paint(stay);snapIn(N,true);old._paint(moving);fade(old,false,.5);
+    const t0=performance.now();let swapped=false;
+    const step=now=>{if(morph!==m)return;const tt=Math.min(1,(now-t0)/DUR),p=Math.min(1,tt/.78),bump=Math.sin(Math.PI*p);
+      const groups=[...moving].map(i=>slotShapes(ga.slots[i],gb.slots[i],p,dx));
+      V._set(contours(field(groups,V._box,.4+7*bump,2.6*bump,1.1*bump,(now-t0)/1000),V._box));
+      if(V.classList.contains("weg")&&!swapped)fade(V,true,.45);
+      if(tt>=.8&&!swapped){swapped=true;fade(N2,true,.5);fade(V,false,.5)}
+      if(tt<1)m.raf=requestAnimationFrame(step);else m.to.push(setTimeout(done,600))};
+    m.raf=requestAnimationFrame(step)},450));
+}
+// zoom only scales the digits: browser zoom (Cmd +/-, zoom menu) is undone for everything else,
+// a trackpad pinch (ctrl+wheel) becomes our own digit zoom. Both are remembered.
+// Chrome page zoom = outer window width (screen px) / inner width (CSS px), snapped to Chrome's zoom steps
+const STEPS=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
+// rough zoom from the window widths, then made exact with devicePixelRatio (screen ratio is a whole number: 1, 2 or 3)
+const bz=()=>{const r=outerWidth&&innerWidth?outerWidth/innerWidth:1,base=Math.max(1,Math.round(devicePixelRatio/r)),z=devicePixelRatio/base;
+  return STEPS.reduce((b,v)=>Math.abs(v-z)<Math.abs(b-z)?v:b,1)};
+let pinch=+localStorage.getItem("werktimer.zoom")||1;
+const zoomF=()=>bz()*pinch;
+const applyBz=()=>document.documentElement.style.setProperty("--bz",bz());applyBz();
+addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();
+  pinch=Math.min(2.5,Math.max(.4,pinch*Math.exp(-e.deltaY*.01)));localStorage.setItem("werktimer.zoom",pinch);
+  clearTimeout(rsT);rsT=setTimeout(()=>shown&&show(shown[0],shown[1],true),60)},{passive:false});
+let rsT;addEventListener("resize",()=>applyBz());addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>shown&&show(shown[0],shown[1],true),160)});
+
+const $ = id => document.getElementById(id);
+const K = "werktimer.v1";
+let st = JSON.parse(localStorage.getItem(K) || "null") || {acc:0, since:null}; // acc = ms banked, since = Date.now() when running
+const save = () => localStorage.setItem(K, JSON.stringify(st));
+const elapsed = () => st.acc + (st.since ? Date.now() - st.since : 0);
+
+let lastHour = -1, lastText = "", note = "", noteEnd = 0; // note = short status message (reset prompt) that the 1 s tick must not wipe
+// optional: index.html?adem=2 lets the balls breathe twice as fast (default 1 = very slow, made for time-lapse)
+{ const a = parseFloat(new URLSearchParams(location.search).get("adem")); if (a > 0) document.documentElement.style.setProperty("--adem", a); }
+
+// background colours drift slowly: over each hour the palette blends (in OKLab, no muddy midpoints) into the next one
+const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4, gam=c=>c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055;
+const toLab=h=>{const [r,g,b]=[1,3,5].map(i=>lin(parseInt(h.slice(i,i+2),16)/255));
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*q,1.9779984951*l-2.428592205*m+.4505937099*q,.0259040371*l+.7827717662*m-.808675766*q]};
+const toHex=([L,A,B])=>{const l=(L+.3963377774*A+.2158037573*B)**3,m=(L-.1055613458*A-.0638541728*B)**3,q=(L-.0894841775*A-1.291485548*B)**3;
+  return "#"+[4.0767416621*l-3.3077115913*m+.2309699292*q,-1.2684380046*l+2.6097574011*m-.3413193965*q,-.0041960863*l-.7034186147*m+1.707614701*q]
+    .map(v=>Math.round(Math.min(1,Math.max(0,gam(Math.max(0,v))))*255).toString(16).padStart(2,"0")).join("")};
+const LAB=PAL.map(p=>p.map(toLab));
+function setPalette(ms){
+  const f=ms/3600000,i=Math.floor(f),t0=f-i,t=t0*t0*(3-2*t0),P=LAB[i%LAB.length],N=LAB[(i+1)%LAB.length],r=document.documentElement.style;
+  ["--a","--b","--c","--d"].forEach((v,k)=>r.setProperty(v,toHex(P[k].map((x,j)=>x+(N[k][j]-x)*t))));
+}
+// Ivar 15-12: drie standen, zelfde stijl. T = timer (optellen), K = klok (tijd van de dag), A = aftellen
+let modus = "af";
+let af = JSON.parse(localStorage.getItem("klok-af") || '{"tot":1800000,"acc":0,"since":null}');
+const afSave = () => localStorage.setItem("klok-af", JSON.stringify(af));
+const afRest = () => Math.max(0, af.tot - af.acc - (af.since ? Date.now() - af.since : 0));
+function setModus(m){ modus = m; lastText = ""; lastHour = -1; note = {timer:"timer", klok:"klok", af:"aftellen  ·  ↑↓ = minuut, ⇧ = 10"}[m]; noteEnd = Date.now() + 2000; render(); keepAwake(); }
+function render(){
+  if (modus === "af" && af.since && afRest() <= 0){ af.acc = af.tot; af.since = null; afSave(); note = "klaar"; noteEnd = Date.now() + 600000; document.body.classList.add("uurslag"); setTimeout(()=>document.body.classList.remove("uurslag"), 5000); }
+  let min;
+  if (modus === "klok"){ const n = new Date(); min = n.getHours()*60 + n.getMinutes(); }
+  else if (modus === "af") min = Math.ceil(afRest()/60000);
+  else min = Math.floor(elapsed()/60000);
+  const h = Math.floor(min/60), m = min%60;
+  const txt = h + ":" + String(m).padStart(2,"0");
+  if (txt !== lastText){ show(String(h), String(m).padStart(2,"0"), lastText === ""); lastText = txt; }
+  if (h !== lastHour){
+    // new hour: the palette fades over and the rim light glows up once, slowly
+    if (lastHour !== -1 && h > lastHour){ document.body.classList.add("uurslag"); setTimeout(()=>document.body.classList.remove("uurslag"), 5000); }
+    lastHour = h;
+  }
+  const loopt = modus === "klok" ? true : modus === "af" ? !!af.since : !!st.since;
+  setPalette(modus === "klok" ? (new Date().getHours()*3600000) : modus === "af" ? afRest() : elapsed());
+  document.body.classList.toggle("paused", !loopt);
+  const s = Date.now() < noteEnd ? note : modus === "klok" ? "klok" : modus === "af" ? (af.since ? "aftellen" : (af.acc ? "gepauzeerd" : "aftellen  ·  spatie = start")) : st.since ? "working" : (st.acc ? "paused" : "ready to start");
+  if ($("status").textContent !== s) $("status").textContent = s;
+}
+function toggle(){
+  if (modus === "klok") return;
+  if (modus === "af"){ if (af.since){ af.acc += Date.now() - af.since; af.since = null; } else { if (afRest() <= 0) af.acc = 0; af.since = Date.now(); } noteEnd = 0; afSave(); render(); keepAwake(); return; }
+  if (st.since){ st.acc += Date.now() - st.since; st.since = null; }
+  else st.since = Date.now();
+  noteEnd = 0; save(); render(); keepAwake();
+}
+let resetArm = 0;
+function reset(){
+  if (modus === "af"){ af.acc = 0; af.since = null; afSave(); note = "reset"; noteEnd = Date.now() + 1500; lastText = ""; render(); return; }
+  if (Date.now() - resetArm < 1500){ st = {acc:0, since:null}; save(); lastHour=-1; resetArm=0; note="reset"; keepAwake(); }
+  else { resetArm = Date.now(); note = "press R again to reset"; }
+  noteEnd = Date.now() + 1500; render(); setTimeout(render,1520);
+}
+function fullscreen(){
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(()=>{});
+}
+// keep the MacBook screen on while the timer runs
+let lock = null;
+const wakker = () => modus === "klok" || (modus === "af" ? !!af.since : !!st.since);
+async function keepAwake(){
+  try{
+    if (wakker() && !lock && "wakeLock" in navigator){
+      const l = await navigator.wakeLock.request("screen");
+      if (!wakker() || lock){ l.release(); return; } // paused again (or a second request won) while this one was pending
+      lock = l; l.addEventListener("release",()=>{ if (lock === l) lock = null; });
+    }
+    if (!wakker() && lock){ const l = lock; lock = null; l.release(); }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) keepAwake(); });
+
+addEventListener("keydown", e=>{
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; // a held key must not toggle/reset; Cmd+R, Cmd+F etc. stay the browser's
+  if (e.code==="Space"){ e.preventDefault(); toggle(); }
+  else if (e.key==="f"||e.key==="F") fullscreen();
+  else if (e.key==="r"||e.key==="R") reset();
+  else if (modus==="af" && (e.key==="ArrowUp"||e.key==="ArrowDown")){ e.preventDefault();
+    const d = (e.shiftKey ? 10 : 1) * 60000 * (e.key==="ArrowUp" ? 1 : -1);
+    af.tot = Math.max(60000, af.tot + d); afSave(); render(); }
+});
+document.addEventListener("dblclick", fullscreen);
+
+// hide cursor + hints after 3 s without mouse movement
+let idleT; function wake(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),3000); }
+addEventListener("mousemove", wake); wake();
+
+// ---- background: breathing gradient balls + vignette, rendered in WebGL ----
+// Same picture as the old CSS layers (7 screen-blended radial balls, 48px blur, vignette), but every pixel is computed in
+// float and gets static +-1 shade noise before rounding to 8 bit (true dither): smooth to the eye, no contour steps.
+(()=>{
+  const cv=$("bg"),root=document.documentElement;
+  // [palette var, size in vmax, left vw, top vh, period s, start offset s] = the old #aura i:nth-child rules
+  const BALLS=[[0,92,28,34,112,20],[1,84,70,62,134,90],[2,78,58,26,96,48],[3,62,38,72,124,70],[1,66,12,70,148,12],[0,70,88,20,104,64],[3,52,62,50,88,33]];
+  // smooth curve through gradient stops (monotone data, zero slope at both ends) instead of straight pieces: no kinks
+  const curve=(P,m0,m1)=>{const n=P.length,M=P.map((p,i)=>i==0?m0:i==n-1?m1:((P[i][1]-P[i-1][1])/(P[i][0]-P[i-1][0])+(P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]))/2);
+    return {x:P.map(p=>p[0]),y:P.map(p=>p[1]),m:M}};
+  const BALL=curve([[0,.62],[.14,.56],[.30,.44],[.46,.30],[.62,.17],[.77,.08],[.90,.025],[1,0]],-.06/.14,0);
+  const VIG=curve([[.30,0],[.68,.5],[1,.93]],0,(.93-.5)/.32);
+  // css cubic-bezier(x1,y1,x2,y2) -> progress
+  const bez=(x1,y1,x2,y2)=>p=>{let a=0,b=1,t=p;for(let i=0;i<24;i++){const x=3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t;x<p?a=t:b=t;t=(a+b)/2}
+    return 3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t};
+  const breathe=bez(.45,0,.55,1),ease=bez(.25,.1,.25,1);
+  const rgb=s=>{s=s.trim();if(s[0]==="#")return [1,3,5].map(i=>parseInt(s.substr(i,2),16)/255);
+    const k=s.startsWith("color(")?1:255;return (s.match(/-?[\d.]+(e-?\d+)?/g)||[0,0,0]).slice(0,3).map(v=>v/k)};
+  const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const FS=`precision highp float;
+uniform vec2 R;uniform vec4 B[7];uniform vec3 C[7];uniform float dim,sig;
+uniform float bx[8],by[8],bm[8],vx[3],vy[3],vm[3];
+float herm(float t,float x0,float x1,float y0,float y1,float m0,float m1){float h=x1-x0,u=(t-x0)/h,u2=u*u,u3=u2*u;
+  return (2.*u3-3.*u2+1.)*y0+(u3-2.*u2+u)*h*m0+(3.*u2-2.*u3)*y1+(u3-u2)*h*m1;}
+float ball(float t){float a=0.;for(int k=0;k<7;k++)if(t>=bx[k]&&t<bx[k+1])a=herm(t,bx[k],bx[k+1],by[k],by[k+1],bm[k],bm[k+1]);return a;}
+float vig(float t){if(t<=vx[0])return 0.;if(t>=vx[2])return vy[2];
+  return t<vx[1]?herm(t,vx[0],vx[1],vy[0],vy[1],vm[0],vm[1]):herm(t,vx[1],vx[2],vy[1],vy[2],vm[1],vm[2]);}
+float edge(float d){float x=d/(sig*1.41421356),x2=x*x;return .5+.5*sqrt(1.-exp(-x2*(1.27324+.147*x2)/(1.+.147*x2)));} // blurred layer edge
+vec3 hash(vec2 q){vec3 a=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yxz+33.33);return fract((a.xxy+a.yzz)*a.zyx);}
+void main(){
+  vec2 f=gl_FragCoord.xy,q=vec2(f.x,R.y-f.y);vec3 c=vec3(0.);float A=0.;
+  for(int i=0;i<7;i++){float e=.8*sig/B[i].z,t=sqrt(dot(q-B[i].xy,q-B[i].xy)/(B[i].z*B[i].z)+e*e);if(t<1.){ // e: the old 48px blur rounded the tip of each ball
+    float a=ball(t)*B[i].w;vec3 s=C[i]*a;c=c+s-c*s;A=A+a-A*a;}} // screen blend
+  float k=dim*edge(q.x)*edge(R.x-q.x)*edge(q.y)*edge(R.y-q.y);
+  c=c*k+vec3(3.,3.,5.)/255.*(1.-A*k);                                   // over the page colour #030305
+  float lu=dot(c,vec3(.2126,.7152,.0722));c=clamp(lu+(c-lu)*1.4,0.,1.);    // richer colour: same boost for every hue
+  float v=vig(length((q/R-vec2(.5,.48))/vec2(.78,.74)));
+  c=c*(1.-v)+vec3(2.,2.,4.)/255.*v;                                     // vignette
+  vec3 n=hash(f)-hash(f+1.);                                            // static triangular noise, +-1 shade, per colour channel
+  gl_FragColor=vec4(floor(c*255.+n+.5)/255.,1.);
+}`;
+  let gl,U,dirty=true,last="";
+  function init(){
+    gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
+    if(!gl)return; // no WebGL: the plain dark page colour stays
+    const pr=gl.createProgram();
+    [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([t,src])=>{const sh=gl.createShader(t);gl.shaderSource(sh,src);gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(sh));gl.attachShader(pr,sh)});
+    gl.linkProgram(pr);gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    U={};["R","B","C","dim","sig","bx","by","bm","vx","vy","vm"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+    gl.uniform1fv(U.bx,BALL.x);gl.uniform1fv(U.by,BALL.y);gl.uniform1fv(U.bm,BALL.m);
+    gl.uniform1fv(U.vx,VIG.x);gl.uniform1fv(U.vy,VIG.y);gl.uniform1fv(U.vm,VIG.m);dirty=true;
+  }
+  cv.addEventListener("webglcontextlost",e=>e.preventDefault());cv.addEventListener("webglcontextrestored",init);
+  // canvas = exactly one pixel per device pixel (no scaling of the dither)
+  const size=(w,h)=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;dirty=true}};
+  const fit=()=>size(Math.round(innerWidth*devicePixelRatio),Math.round(innerHeight*devicePixelRatio));
+  try{new ResizeObserver(es=>{const b=es[0].devicePixelContentBoxSize[0];size(b.inlineSize,b.blockSize)}).observe(cv,{box:"device-pixel-content-box"})}
+  catch(e){addEventListener("resize",fit)}
+  fit();init();
+  // clock of the breathing: stands still while paused; dim = old "#aura opacity .6 while paused", fading over 2.4 s
+  let clock=0,prev=performance.now(),was=null,d0=1,d1=1,dT=-1e9,drawn=-1e9;
+  const Bv=new Float32Array(28),Cv=new Float32Array(21);
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(now-drawn<60&&!dirty)return; // ~15 fps is plenty for motion this slow
+    const paused=document.body.classList.contains("paused");
+    if(was===null)d0=d1=paused?.6:1;
+    else if(paused!==was){d0=d0+(d1-d0)*ease(Math.min(1,(now-dT)/2400));d1=paused?.6:1;dT=now}
+    if(was===false)clock+=(now-prev)/1000; // only running time counts
+    was=paused;prev=now;drawn=now;
+    if(!gl||gl.isContextLost())return;
+    const cs=getComputedStyle(root),adem=parseFloat(cs.getPropertyValue("--adem"))||1,pal=["--a","--b","--c","--d"].map(v=>rgb(cs.getPropertyValue(v)));
+    const W=cv.width,H=cv.height,vmax=Math.max(W,H),dim=d0+(d1-d0)*ease(Math.min(1,(now-dT)/2400));
+    BALLS.forEach(([c,s,x,y,t,o],i)=>{
+      const it=(clock*adem+o)/t,fr=it-Math.floor(it),e=breathe(Math.floor(it)%2?1-fr:fr); // alternate: grow, then shrink
+      Bv.set([x/100*W,y/100*H,s/200*vmax*(.82+.32*e),.55+.30*e],i*4);Cv.set(pal[c],i*3)});
+    const key=W+","+H+","+dim+","+Bv.join()+Cv.join();if(key===last&&!dirty)return; // nothing moved (paused): keep the frame
+    last=key;dirty=false;
+    gl.viewport(0,0,W,H);gl.uniform2f(U.R,W,H);gl.uniform4fv(U.B,Bv);gl.uniform3fv(U.C,Cv);gl.uniform1f(U.dim,dim);
+    gl.uniform1f(U.sig,48*devicePixelRatio/bz());gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  requestAnimationFrame(frame);
+})();
+
+render(); keepAwake();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
