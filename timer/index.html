@@ -108,7 +108,7 @@ body:not(.paused) .hint{opacity:0} /* key hints only while paused */
   </div>
 </main>
 
-<div class="hint"><kbd>spatie</kbd> start / pauze &nbsp;·&nbsp; <kbd>F</kbd> volledig scherm &nbsp;·&nbsp; <kbd>R</kbd> 2× = op nul</div>
+<div class="hint"><kbd>spatie</kbd> start / pauze &nbsp;·&nbsp; <kbd>F</kbd> volledig scherm &nbsp;·&nbsp; <kbd>R</kbd> 2× = op nul &nbsp;·&nbsp; <kbd>T</kbd> timer &nbsp;·&nbsp; <kbd>K</kbd>/<kbd>C</kbd> klok &nbsp;·&nbsp; <kbd>A</kbd> aftellen <kbd>↑↓</kbd></div>
 
 <script>
 // One palette per hour (colours from the Nutricia breakdown + extras). Hour 0 = first palette, then cycles.
@@ -343,8 +343,19 @@ function setPalette(ms){
   const f=ms/3600000,i=Math.floor(f),t0=f-i,t=t0*t0*(3-2*t0),P=LAB[i%LAB.length],N=LAB[(i+1)%LAB.length],r=document.documentElement.style;
   ["--a","--b","--c","--d"].forEach((v,k)=>r.setProperty(v,toHex(P[k].map((x,j)=>x+(N[k][j]-x)*t))));
 }
+// Ivar 15-12: drie standen, zelfde stijl. T = timer (optellen), K = klok (tijd van de dag), A = aftellen
+let modus = localStorage.getItem("klok-modus") || "timer";
+let af = JSON.parse(localStorage.getItem("klok-af") || '{"tot":1800000,"acc":0,"since":null}');
+const afSave = () => localStorage.setItem("klok-af", JSON.stringify(af));
+const afRest = () => Math.max(0, af.tot - af.acc - (af.since ? Date.now() - af.since : 0));
+function setModus(m){ modus = m; localStorage.setItem("klok-modus", m); lastText = ""; lastHour = -1; note = {timer:"timer", klok:"klok", af:"aftellen  ·  ↑↓ = minuut, ⇧ = 10"}[m]; noteEnd = Date.now() + 2000; render(); keepAwake(); }
 function render(){
-  const min = Math.floor(elapsed()/60000), h = Math.floor(min/60), m = min%60;
+  if (modus === "af" && af.since && afRest() <= 0){ af.acc = af.tot; af.since = null; afSave(); note = "klaar"; noteEnd = Date.now() + 600000; document.body.classList.add("uurslag"); setTimeout(()=>document.body.classList.remove("uurslag"), 5000); }
+  let min;
+  if (modus === "klok"){ const n = new Date(); min = n.getHours()*60 + n.getMinutes(); }
+  else if (modus === "af") min = Math.ceil(afRest()/60000);
+  else min = Math.floor(elapsed()/60000);
+  const h = Math.floor(min/60), m = min%60;
   const txt = h + ":" + String(m).padStart(2,"0");
   if (txt !== lastText){ show(String(h), String(m).padStart(2,"0"), lastText === ""); lastText = txt; }
   if (h !== lastHour){
@@ -352,18 +363,22 @@ function render(){
     if (lastHour !== -1 && h > lastHour){ document.body.classList.add("uurslag"); setTimeout(()=>document.body.classList.remove("uurslag"), 5000); }
     lastHour = h;
   }
-  setPalette(elapsed());
-  document.body.classList.toggle("paused", !st.since);
-  const s = Date.now() < noteEnd ? note : st.since ? "working" : (st.acc ? "paused" : "ready to start");
+  const loopt = modus === "klok" ? true : modus === "af" ? !!af.since : !!st.since;
+  setPalette(modus === "klok" ? (new Date().getHours()*3600000) : modus === "af" ? afRest() : elapsed());
+  document.body.classList.toggle("paused", !loopt);
+  const s = Date.now() < noteEnd ? note : modus === "klok" ? "klok" : modus === "af" ? (af.since ? "aftellen" : (af.acc ? "gepauzeerd" : "aftellen  ·  spatie = start")) : st.since ? "working" : (st.acc ? "paused" : "ready to start");
   if ($("status").textContent !== s) $("status").textContent = s;
 }
 function toggle(){
+  if (modus === "klok") return;
+  if (modus === "af"){ if (af.since){ af.acc += Date.now() - af.since; af.since = null; } else { if (afRest() <= 0) af.acc = 0; af.since = Date.now(); } noteEnd = 0; afSave(); render(); keepAwake(); return; }
   if (st.since){ st.acc += Date.now() - st.since; st.since = null; }
   else st.since = Date.now();
   noteEnd = 0; save(); render(); keepAwake();
 }
 let resetArm = 0;
 function reset(){
+  if (modus === "af"){ af.acc = 0; af.since = null; afSave(); note = "reset"; noteEnd = Date.now() + 1500; lastText = ""; render(); return; }
   if (Date.now() - resetArm < 1500){ st = {acc:0, since:null}; save(); lastHour=-1; resetArm=0; note="reset"; keepAwake(); }
   else { resetArm = Date.now(); note = "press R again to reset"; }
   noteEnd = Date.now() + 1500; render(); setTimeout(render,1520);
@@ -374,14 +389,15 @@ function fullscreen(){
 }
 // keep the MacBook screen on while the timer runs
 let lock = null;
+const wakker = () => modus === "klok" || (modus === "af" ? !!af.since : !!st.since);
 async function keepAwake(){
   try{
-    if (st.since && !lock && "wakeLock" in navigator){
+    if (wakker() && !lock && "wakeLock" in navigator){
       const l = await navigator.wakeLock.request("screen");
-      if (!st.since || lock){ l.release(); return; } // paused again (or a second request won) while this one was pending
+      if (!wakker() || lock){ l.release(); return; } // paused again (or a second request won) while this one was pending
       lock = l; l.addEventListener("release",()=>{ if (lock === l) lock = null; });
     }
-    if (!st.since && lock){ const l = lock; lock = null; l.release(); }
+    if (!wakker() && lock){ const l = lock; lock = null; l.release(); }
   }catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) keepAwake(); });
@@ -391,6 +407,13 @@ addEventListener("keydown", e=>{
   if (e.code==="Space"){ e.preventDefault(); toggle(); }
   else if (e.key==="f"||e.key==="F") fullscreen();
   else if (e.key==="r"||e.key==="R") reset();
+  else if (e.key==="k"||e.key==="K") setModus("klok");
+  else if (e.key==="c"||e.key==="C") setModus(modus==="klok" ? "timer" : "klok");
+  else if (e.key==="t"||e.key==="T") setModus("timer");
+  else if (e.key==="a"||e.key==="A") setModus("af");
+  else if (modus==="af" && (e.key==="ArrowUp"||e.key==="ArrowDown")){ e.preventDefault();
+    const d = (e.shiftKey ? 10 : 1) * 60000 * (e.key==="ArrowUp" ? 1 : -1);
+    af.tot = Math.max(60000, af.tot + d); afSave(); render(); }
 });
 document.addEventListener("dblclick", fullscreen);
 
