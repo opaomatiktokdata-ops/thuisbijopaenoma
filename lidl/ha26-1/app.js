@@ -1,5 +1,7 @@
 (function(){
 "use strict";
+/* Bladert iemand naar een andere video, dan stopt kaarten.js deze ronde en start app.js opnieuw met de nieuwe gegevens. */
+if(window.OOApp)window.OOApp.abort();const RONDE=window.OOApp=new AbortController(),AF={signal:RONDE.signal};
 /* Een pagina, een of meer video's: BD.videos[i] heeft zijn eigen delen, kijkersbehoud, cijfers, kijkersprofiel en reacties.
    Is er meer dan een video, dan wisselt het tabblad boven de speler alles tegelijk. */
 const BDA=window.BD,V=BDA.videos;
@@ -111,9 +113,9 @@ let gdrag=false;
 graf.addEventListener("pointerdown",e=>{gdrag=true;graf.setPointerCapture(e.pointerId);seek(grafT(e))});
 graf.addEventListener("pointermove",e=>{if(gdrag)seek(grafT(e))});
 ["pointerup","pointercancel"].forEach(n=>graf.addEventListener(n,()=>gdrag=false));
-new ResizeObserver(()=>tekenGraf()).observe(graf);
+{const ro=new ResizeObserver(()=>tekenGraf());ro.observe(graf);RONDE.signal.addEventListener("abort",()=>ro.disconnect())}
 /* thema gewisseld: grafiek opnieuw tekenen in de kleuren van het nieuwe thema */
-document.addEventListener("oo-thema",()=>tekenGraf());
+document.addEventListener("oo-thema",()=>tekenGraf(),AF);
 
 /* ---------- eigen speler ---------- */
 const scrt=$("#scrt"),scrtImg=$("img",scrt),scrtTx=$("span",scrt);
@@ -155,8 +157,8 @@ document.addEventListener("keydown",e=>{const tag=e.target.tagName;if(e.metaKey|
  else if(e.key==="ArrowRight"){e.preventDefault();seek((v.currentTime||0)+5)}
  else if(e.key==="ArrowLeft"){e.preventDefault();seek((v.currentTime||0)-5)}
  else if(e.key==="m"||e.key==="M"){$("#bm").click()}
- else if(e.key==="f"||e.key==="F"){vol()}});
-(function loop(){ph();requestAnimationFrame(loop)})();
+ else if(e.key==="f"||e.key==="F"){vol()}},AF);
+(function loop(){if(AF.signal.aborted)return;ph();requestAnimationFrame(loop)})();
 
 /* ---------- cijfers ---------- */
 function tel(el,doel,ms=1100){if(reduce||STIL){el.textContent=nf.format(doel);return}const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,4);el.textContent=nf.format(Math.round(doel*e));if(p<1)requestAnimationFrame(f)})(t0)}
@@ -215,7 +217,7 @@ const PNAAM={facebook:"Facebook",instagram:"Instagram",tiktok:"TikTok",youtube:"
 const UG=["rgba(53,194,141,.26)","rgba(232,168,56,.24)"];
 const lade=document.createElement("div");lade.id="lade";lade.setAttribute("aria-hidden","true");
 lade.innerHTML=`<div class="scrim" data-x></div><aside class="blad" role="dialog" aria-modal="true" aria-labelledby="lt"><header><div><h2 id="lt"></h2><p class="sub">Letterlijk overgenomen en gesorteerd op likes. Namen zijn weggelaten.</p></div><button class="x" type="button" data-x aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="tabs" id="lf"></div><div class="lijst" id="ll"></div></aside>`;
-document.body.appendChild(lade);
+document.body.appendChild(lade);RONDE.signal.addEventListener("abort",()=>lade.remove());
 let ladeId=null,ladeF="alle",ladeVan=null;
 function ladeVul(){const L=D.lijsten[ladeId],rij=ladeF==="alle"?L:L.filter(x=>x.p===ladeF);
  const pls=D.kanalen_reacties||[];
@@ -225,7 +227,7 @@ function ladeVul(){const L=D.lijsten[ladeId],rij=ladeF==="alle"?L:L.filter(x=>x.
 function ladeOpen(id,van){ladeId=id;ladeF="alle";ladeVan=van;$("#lt").textContent=(TH&&TH.uitgelicht?TH.uitgelicht:D.uitgelicht).find(u=>u.id===id).titel;ladeVul();$("#ll").scrollTop=0;lade.classList.add("op");lade.setAttribute("aria-hidden","false");document.documentElement.classList.add("lade-op");$(".x",lade).focus({preventScroll:true})}
 function ladeDicht(){if(!ladeId)return;ladeId=null;lade.classList.remove("op");lade.setAttribute("aria-hidden","true");document.documentElement.classList.remove("lade-op");if(ladeVan&&document.contains(ladeVan))ladeVan.focus({preventScroll:true})}
 $$("[data-x]",lade).forEach(e=>e.onclick=ladeDicht);
-document.addEventListener("keydown",e=>{if(ladeId&&e.key==="Escape"){e.preventDefault();ladeDicht()}});
+document.addEventListener("keydown",e=>{if(ladeId&&e.key==="Escape"){e.preventDefault();ladeDicht()}},AF);
 function bouwReacties(){
  TH=D.themas;
  const sec=$("#reacties");
