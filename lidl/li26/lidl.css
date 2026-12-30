@@ -104,3 +104,8 @@ html.donker .ds button{color:#0a0a0c}
 .ov #totaal .kl{gap:2px 12px}
 @media (max-width:900px){.ov #totaal{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.ov #totaal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* donker: vlakke, dekkende tegels zonder oranje bovenrand, zodat de gloed erachter niet per tegel verschilt */
+html.donker .ov .kpi:not(.groot){background:#151a25;border-color:rgba(160,185,230,.16)}
+html.donker .ov .kpi.groot{background:linear-gradient(135deg,#1b3354,#151a25 75%);border-color:rgba(57,135,229,.45)}
+html.donker .ov .kpi::after{display:none}

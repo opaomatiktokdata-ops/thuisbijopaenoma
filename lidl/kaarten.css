@@ -16,3 +16,7 @@
 .flip-b button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .flip-b button:disabled{opacity:.35;cursor:default}
 .flip-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* donker: vlakke, dekkende tegels en geen oranje bovenrand op de Lidl-pagina's */
+html.donker body :is(.kpi:not(.groot),.dgrid,.ut,.rc,.rk,.sk2,.deel:not(.nu)){background-color:#151a25;border-top-color:var(--line)}
+html.donker body .kpi::after{display:none}
