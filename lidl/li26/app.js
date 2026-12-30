@@ -31,3 +31,13 @@ $("#totaal").innerHTML=`<div class="kpi groot tk"><span>Totaal aantal weergaven<
 $("#tnoot").textContent="TikTok rondt weergaven af, bij Hachee zijn ook Instagram en Facebook afgerond. De mosselvideo staat sinds oktober ook op ons YouTube-kanaal, die weergaven zitten niet in Q3.";
 $("#voet").textContent=`Cijfers uit Instagram, Facebook, TikTok en YouTube, stand ${dat(S.auto)}.`;
 })();
+
+/* kop: het onderdeel dat in beeld is krijgt de gekozen kleur */
+(function(){
+const ks=[...document.querySelectorAll("#nav a")],acc=document.getElementById("account");if(!acc||ks.length<2)return;
+let bezig=0;
+const zet=()=>{bezig=0;const i=acc.getBoundingClientRect().top<innerHeight*.45?1:0;
+ ks.forEach((a,n)=>{a.classList.toggle("aan",n===i);n===i?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")})};
+const plan=()=>{if(!bezig)bezig=requestAnimationFrame(zet)};
+addEventListener("scroll",plan,{passive:true});addEventListener("resize",plan);addEventListener("load",plan);zet();
+})();

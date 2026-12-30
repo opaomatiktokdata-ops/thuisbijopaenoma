@@ -115,3 +115,41 @@ html.donker .ov .kpi::after{display:none}
 .ov #totaal .kl{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 18px}
 @media (max-width:900px){.ov #totaal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.ov #totaal{grid-template-columns:repeat(2,minmax(0,1fr))}.ov #totaal .kpi:last-child{grid-column:auto}}
+
+/* kop: duidelijk welke van de twee gekozen is, en een schakelaar van dezelfde hoogte */
+.kop #nav{padding:3px;gap:2px;border-radius:999px}
+.kop #nav a{padding:0 16px;height:30px;display:flex;align-items:center;border-radius:999px}
+.kop #nav a.aan{background:#4A3226;color:#fff;box-shadow:none}
+html.donker .kop #nav a.aan{background:var(--in);color:#fff}
+.kop .thema-knop{width:66px;height:38px}
+.kop .thema-knop .tk-spoor{width:66px;height:38px;box-sizing:border-box;background:var(--nav-bg,var(--panel));border-color:var(--kop-lijn,var(--line))}
+.kop .thema-knop .tk-knop{top:3px;left:3px;width:30px;height:30px}
+.kop .thema-knop[aria-pressed="true"] .tk-knop{transform:translateX(28px)}
+.kop .thema-knop svg{width:17px;height:17px}
+@media (max-width:480px){.kop .thema-knop,.kop .thema-knop .tk-spoor{width:54px;height:32px}.kop .thema-knop .tk-knop{width:24px;height:24px}.kop .thema-knop[aria-pressed="true"] .tk-knop{transform:translateX(22px)}}
+
+/* account: het hele kader past precies in het venster, ook op een MacBook met grote tekst */
+@media (min-width:1000px) and (min-height:560px){
+#account{--ruimte:clamp(8px,1.5vh,14px);box-sizing:border-box;height:calc(100vh - var(--hdr) - 24px);max-height:920px;min-height:500px;scroll-margin-top:-4px;padding:var(--ruimte) 20px;display:grid;grid-template:"kop kan" auto "kpi kpi" auto "g g" minmax(0,1fr) "noot noot" auto/minmax(0,1fr) auto;gap:var(--ruimte) 16px;align-items:center}
+#account>h2{grid-area:kop;margin:0;padding:0;min-height:0;line-height:1.2}#account>.sub{display:none}
+#account .acc-kan{grid-area:kan;margin:0}#account .acc-kan .chip{height:32px;min-height:0}
+#account .acc-kpi{grid-area:kpi;grid-auto-rows:auto;gap:var(--ruimte);margin:0}
+#account .acc-kpi .kpi{padding:clamp(6px,1.1vh,14px) 16px;min-height:0}
+#account .acc-kpi .kpi b{font-size:clamp(20px,3.4vh,32px);margin-top:0}
+#account .acc-g{grid-area:g;align-self:stretch;min-height:0;margin:0;gap:var(--ruimte);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+#account .acc-b{display:flex;flex-direction:column;min-height:0;box-sizing:border-box;padding:clamp(8px,1.5vh,16px) 16px}
+#account .acc-kop{margin-bottom:clamp(4px,1vh,12px);flex-wrap:nowrap;flex:none}#account .uitl{white-space:nowrap}
+#account .keus{flex-wrap:nowrap;gap:4px;margin-bottom:clamp(6px,1.2vh,16px);flex:none}
+#account .keus button{min-height:28px;padding:0 clamp(7px,.75vw,12px);font-size:clamp(11px,.85vw,13px);white-space:nowrap}
+#account .bl,#account .dl{flex:1;min-height:0;margin:0;gap:clamp(4px,1vh,12px);grid-auto-rows:minmax(0,1fr);align-items:center}
+#account .br i{height:clamp(12px,2.2vh,24px)}
+#account .br,#account .dr{height:100%}
+#account .dr{align-items:stretch}#account .dr>span,#account .dr>b{align-self:center}
+#account .ds{height:100%;max-height:44px;align-self:center;width:100%}
+#account .acc-b.breed{position:relative}#account .kl{position:absolute;left:150px;top:clamp(11px,1.75vh,19px);margin:0;flex-wrap:nowrap;white-space:nowrap}
+#account .jg{flex:1;min-height:0}
+#account .jk{display:flex;flex-direction:column;min-height:0}
+#account .jb{flex:1;height:auto;min-height:0;grid-template-rows:minmax(0,1fr);margin-bottom:clamp(2px,.6vh,8px)}
+#account .jb em{white-space:nowrap;margin-bottom:2px}#account .jb i{height:calc(var(--h)*.68)}#account .jb small{margin-top:2px}
+#account .acc-noot,#acc-noot{grid-area:noot;margin:0;line-height:1.3;font-size:11px}
+}
