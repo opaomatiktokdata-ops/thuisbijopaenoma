@@ -27,7 +27,7 @@ $("#kwartalen").innerHTML=[...G].map(([k,rs],i)=>{const id=k.replace(" ","-"),op
 $("#kwartalen").addEventListener("click",e=>{const b=e.target.closest("h2 button");if(!b)return;const s=b.closest(".kwart"),dicht=s.classList.toggle("dicht");b.setAttribute("aria-expanded",!dicht);s.querySelector(".kv-u").inert=dicht});
 /* Totalen van alle video's samen */
 const TV=rv(R,"views"),TI=rv(R,"inter");
-$("#totaal").innerHTML=`<div class="kpi groot tk"><span>Totaal aantal weergaven</span><b>${nf.format(TV)}</b>${bar(samen(R))}${leg(samen(R))}</div>`+[["Interacties",TI,"likes, reacties, gedeeld en opgeslagen"],["Reacties",rv(R,"reacties"),"onder alle video's samen"],["Gemiddeld per video",Math.round(TV/R.length),`weergaven, over ${R.length} video's`]].map(([k,n,s])=>`<div class="kpi"><span>${k}</span><b>${nf.format(n)}</b><small class="ksub">${s}</small></div>`).join("");
+$("#totaal").innerHTML=`<div class="kpi groot tk"><span>Totaal aantal weergaven</span><b>${nf.format(TV)}</b>${bar(samen(R))}${leg(samen(R))}</div>`+[["Video's",R.length,"samen gemaakt"],["Interacties",TI,"likes, reacties, gedeeld en opgeslagen"],["Reacties",rv(R,"reacties"),"onder alle video's samen"],["Gemiddeld per video",Math.round(TV/R.length),"weergaven"]].map(([k,n,s])=>`<div class="kpi"><span>${k}</span><b>${nf.format(n)}</b><small class="ksub">${s}</small></div>`).join("");
 $("#tnoot").textContent="TikTok rondt weergaven af, bij Hachee zijn ook Instagram en Facebook afgerond. De mosselvideo staat sinds oktober ook op ons YouTube-kanaal, die weergaven zitten niet in Q3.";
 $("#voet").textContent=`Cijfers uit Instagram, Facebook, TikTok en YouTube, stand ${dat(S.auto)}.`;
 })();

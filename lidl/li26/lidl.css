@@ -109,3 +109,9 @@ html.donker .ds button{color:#0a0a0c}
 html.donker .ov .kpi:not(.groot){background:#151a25;border-color:rgba(160,185,230,.16)}
 html.donker .ov .kpi.groot{background:linear-gradient(135deg,#1b3354,#151a25 75%);border-color:rgba(57,135,229,.45)}
 html.donker .ov .kpi::after{display:none}
+
+/* totalen: smal weergavenvak met kanalen in 2 x 2, plus vier vakken */
+.ov #totaal{grid-template-columns:minmax(320px,1.45fr) repeat(4,minmax(0,1fr))}
+.ov #totaal .kl{display:grid;grid-template-columns:repeat(2,max-content);gap:3px 18px}
+@media (max-width:900px){.ov #totaal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.ov #totaal{grid-template-columns:repeat(2,minmax(0,1fr))}.ov #totaal .kpi:last-child{grid-column:auto}}
