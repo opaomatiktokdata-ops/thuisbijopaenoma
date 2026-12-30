@@ -90,3 +90,17 @@ html.donker .ds button{color:#0a0a0c}
 @media (prefers-reduced-motion:reduce){.kv-u,.kwart h2 svg,.vk{transition:none}}
 @media (min-width:1200px){#Q1-2025{grid-column:span 2}}
 .vb .kdelen{padding-top:0;margin-bottom:0}
+
+/* totalen bovenaan */
+.ov #totaal{grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:10px;scroll-margin-top:90px}
+.ov #totaal .tk b{font-size:clamp(28px,3cqw,38px)}
+.ov #totaal .tk .kdelen{margin:8px 0 6px;padding:0}
+.ov #totaal .kl{margin:0}.ov #totaal .kl b{display:inline;font-size:inherit;letter-spacing:0;margin:0}.ov #totaal .kl span{display:inline-flex}
+@media (max-width:900px){.ov #totaal{grid-template-columns:repeat(3,minmax(0,1fr))}.ov #totaal .tk{grid-column:1/-1}}
+@media (max-width:520px){.ov #totaal{grid-template-columns:repeat(2,minmax(0,1fr))}.ov #totaal .kpi:last-child{grid-column:1/-1}}
+@media (min-width:1200px){#Q3-2026{grid-column:span 4}}
+.ov #totaal{grid-auto-rows:auto;grid-template-columns:minmax(0,2.8fr) repeat(3,minmax(0,1fr))}
+.ov #totaal .kpi{padding:10px 14px}
+.ov #totaal .kl{gap:2px 12px}
+@media (max-width:900px){.ov #totaal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.ov #totaal{grid-template-columns:repeat(2,minmax(0,1fr))}}

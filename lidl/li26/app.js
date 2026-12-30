@@ -12,12 +12,11 @@ document.querySelectorAll("[data-stand]").forEach(e=>{const d=S[e.dataset.stand]
 const C=D.campagnen,R=C.flatMap(c=>c.reels);
 document.querySelectorAll("[data-n]").forEach(e=>e.textContent=R.length);
 const rv=(rs,k)=>som(rs.map(r=>r[k]));
-/* "meta" = Instagram en Facebook samen: Instagram telt gekoppelde Facebook-weergaven al mee */
-const KL={meta:["Instagram en Facebook",kv("k-ig","#ff7ab8")],instagram:["Instagram",kv("k-ig","#ff7ab8")],facebook:["Facebook",kv("k-fb","#6ea8ff")],tiktok:["TikTok",kv("k-tt","#35e0d0")],youtube:["YouTube",kv("k-yt","#ff6b5e")]};
+const KL={instagram:["Instagram",kv("k-ig","#ff7ab8")],facebook:["Facebook",kv("k-fb","#6ea8ff")],tiktok:["TikTok",kv("k-tt","#35e0d0")],youtube:["YouTube",kv("k-yt","#ff6b5e")]};
 const bar=a=>`<div class="kdelen">${a.map(([id,n])=>`<i style="flex:${n} 1 0;background:${KL[id][1]}" title="${KL[id][0]} ${nf.format(n)}"></i>`).join("")}</div>`;
 const leg=a=>`<p class="kl">${a.map(([id,n])=>`<span><i style="background:${KL[id][1]}"></i>${KL[id][0]} <b>${nf.format(n)}</b></span>`).join("")}</p>`;
-/* in het totaal worden losse Instagram- en Facebookcijfers bij "meta" opgeteld */
-const samen=rs=>{const t={};rs.forEach(r=>r.kanalen.forEach(([id,n])=>{const x=id==="instagram"||id==="facebook"?"meta":id;t[x]=(t[x]||0)+n}));return Object.entries(t).sort((a,b)=>b[1]-a[1])};
+/* vaste volgorde: TikTok, Instagram, Facebook, YouTube */
+const samen=rs=>{const t={};rs.forEach(r=>r.kanalen.forEach(([id,n])=>{t[id]=(t[id]||0)+n}));return ["tiktok","instagram","facebook","youtube"].filter(id=>t[id]).map(id=>[id,t[id]])};
 /* Alle video's op een scherm: nieuwste kwartaal eerst, elk kwartaal is in en uit te klappen */
 const kw=r=>"Q"+Math.ceil(+r.datum.slice(5,7)/3)+" "+r.datum.slice(0,4);
 const G=new Map();R.slice().sort((a,b)=>b.datum.localeCompare(a.datum)).forEach(r=>{const k=kw(r);G.has(k)||G.set(k,[]);G.get(k).push(r)});
@@ -26,7 +25,9 @@ const smal=matchMedia("(max-width:700px)").matches;
 $("#kwartalen").innerHTML=[...G].map(([k,rs],i)=>{const id=k.replace(" ","-"),open=!smal||i<2;
  return `<section class="pan kwart${open?"":" dicht"}" id="${id}" style="--n:${rs.length}"><h2><button type="button" aria-expanded="${open}" aria-controls="${id}-v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><span>${k}</span><small>${rs.length} video${rs.length>1?"'s":""} · <b>${nf.format(rv(rs,"views"))}</b> weergaven<i> · <b>${nf.format(rv(rs,"inter"))}</b> interacties</i></small></button></h2><div class="kv-u" id="${id}-v"${open?"":" inert"}><div><div class="vks">${rs.map(kaart).join("")}</div></div></div></section>`}).join("");
 $("#kwartalen").addEventListener("click",e=>{const b=e.target.closest("h2 button");if(!b)return;const s=b.closest(".kwart"),dicht=s.classList.toggle("dicht");b.setAttribute("aria-expanded",!dicht);s.querySelector(".kv-u").inert=dicht});
-$("#tleg").innerHTML=leg(samen(R).map(([id])=>[id,0])).replace(/ <b>0<\/b>/g,"");
-$("#tnoot").textContent="Instagram telt bij video's op de kanalen van Lidl de weergaven op Facebook mee, daarom staan die twee samen. TikTok rondt weergaven af. De mosselvideo staat sinds oktober ook op ons YouTube-kanaal, die weergaven zitten niet in Q3.";
+/* Totalen van alle video's samen */
+const TV=rv(R,"views"),TI=rv(R,"inter");
+$("#totaal").innerHTML=`<div class="kpi groot tk"><span>Totaal aantal weergaven</span><b>${nf.format(TV)}</b>${bar(samen(R))}${leg(samen(R))}</div>`+[["Interacties",TI,"likes, reacties, gedeeld en opgeslagen"],["Reacties",rv(R,"reacties"),"onder alle video's samen"],["Gemiddeld per video",Math.round(TV/R.length),`weergaven, over ${R.length} video's`]].map(([k,n,s])=>`<div class="kpi"><span>${k}</span><b>${nf.format(n)}</b><small class="ksub">${s}</small></div>`).join("");
+$("#tnoot").textContent="TikTok rondt weergaven af, bij Hachee zijn ook Instagram en Facebook afgerond. De mosselvideo staat sinds oktober ook op ons YouTube-kanaal, die weergaven zitten niet in Q3.";
 $("#voet").textContent=`Cijfers uit Instagram, Facebook, TikTok en YouTube, stand ${dat(S.auto)}.`;
 })();
