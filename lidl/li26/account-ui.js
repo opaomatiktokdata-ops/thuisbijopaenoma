@@ -41,7 +41,6 @@ lees(".jb button","#uj",e=>{const k=van(e),i=+e.dataset.i;return `${k.naam} ${J[
 lees(".ds button","#ud",e=>{const k=van(e),i=+e.dataset.i;return `${k.naam} ${A.labels[i]} ${n1.format(k.leeftijd[i])}%`},"Wijs een vlak aan voor het precieze percentage");
 
 function teken(){
- if(window.VerloopUI)VerloopUI.zet(act().map(k=>k.id));
  const a=act(),tj=som(a.map(k=>k.jaar[L])),tv=som(a.map(k=>k.jaar[L-1]));
  const een=a.length===1&&A.groei_tekst[a[0].id];
  const g=alle()?A.groei_totaal:een?een:tv?keer(tj,tv):"nieuw kanaal";
