@@ -9,6 +9,8 @@ const LFT=["var(--age-2,#3987e5)","var(--age-3,#35c28d)","var(--age-4,#e8a838)",
 /* afgerond, want TikTok en YouTube geven zelf ook afgeronde getallen */
 const rond=n=>n>=1e6?n1.format(n/1e6)+" mln":nf.format(Math.round(n/100)*100);
 const kort=rond;
+/* half naar even, net als in de PDF */
+const even=p=>{const f=Math.floor(p),r=p-f;return Math.abs(r-.5)<1e-9?f+f%2:Math.round(p)};
 const K=A.kanalen,aan=new Set(K.map(k=>k.id)),J=A.jaren,L=J.length-1;
 const MET=[["weergaven","Weergaven"],["interacties","Interacties"],["profiel","Profielbezoeken"],["nieuw","Nieuwe volgers"],["kijktijd","Kijktijd"]];
 let met="weergaven";
@@ -29,7 +31,7 @@ $$("#acc-30 .keus button").forEach(b=>b.onclick=()=>{met=b.dataset.m;$$("#acc-30
 $("#acc-jaar").innerHTML=`<div class="acc-kop"><h3>Groei per jaar</h3><p class="uitl" aria-live="polite" id="uj"></p></div><div class="jg">${K.map(k=>`<div class="jk" data-k="${k.id}" style="--c:${KL[k.id]}"><div class="jb">${J.map((j,i)=>k.jaar[i]==null?`<span class="leeg"><em>–</em><small>${j}</small></span>`:`<button type="button" data-i="${i}" aria-label="${k.naam} ${j}, ${k.circa[i]?"ongeveer ":""}${rond(k.jaar[i])} weergaven"><em>${k.circa[i]?"±":""}${kort(k.jaar[i])}</em><i></i><small>${j}</small></button>`).join("")}</div><b>${k.naam}</b><span class="gr">${groei(k)}</span></div>`).join("")}</div>`;
 
 $("#acc-doel").innerHTML=`<div class="acc-kop"><h3>Wie kijken er</h3><p class="uitl" aria-live="polite" id="ud"></p></div><p class="kl">${A.labels.map((l,i)=>`<span><i style="background:${LFT[i]}"></i>${l}</span>`).join("")}</p>
-<div class="dl">${K.map(k=>`<div class="dr" data-k="${k.id}"><span>${k.naam}</span><div class="ds">${k.leeftijd.map((p,i)=>`<button type="button" data-i="${i}" style="--p:${p};--c:${LFT[i]}" aria-label="${k.naam}, ${A.labels[i]}, ${n1.format(p)} procent">${p>=8?Math.round(p)+"%":""}</button>`).join("")}</div><b>${k.vrouw}%<small> vrouw</small></b></div>`).join("")}</div>`;
+<div class="dl">${K.map(k=>`<div class="dr" data-k="${k.id}"><span>${k.naam}</span><div class="ds">${k.leeftijd.map((p,i)=>`<button type="button" data-i="${i}" style="--p:${p};--c:${LFT[i]}" aria-label="${k.naam}, ${A.labels[i]}, ${n1.format(p)} procent">${p>=8?even(p)+"%":""}</button>`).join("")}</div><b>${k.vrouw}%<small> vrouw</small></b></div>`).join("")}</div>`;
 
 /* exacte waarde bij aanwijzen, tikken of met de tabtoets */
 const van=e=>K.find(k=>k.id===e.closest("[data-k]").dataset.k);
@@ -39,6 +41,7 @@ lees(".jb button","#uj",e=>{const k=van(e),i=+e.dataset.i;return `${k.naam} ${J[
 lees(".ds button","#ud",e=>{const k=van(e),i=+e.dataset.i;return `${k.naam} ${A.labels[i]} ${n1.format(k.leeftijd[i])}%`},"Wijs een vlak aan voor het precieze percentage");
 
 function teken(){
+ if(window.VerloopUI)VerloopUI.zet(act().map(k=>k.id));
  const a=act(),tj=som(a.map(k=>k.jaar[L])),tv=som(a.map(k=>k.jaar[L-1]));
  const een=a.length===1&&A.groei_tekst[a[0].id];
  const g=alle()?A.groei_totaal:een?een:tv?keer(tj,tv):"nieuw kanaal";
